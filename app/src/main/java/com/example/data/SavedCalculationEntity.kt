@@ -14,7 +14,9 @@ data class SavedCalculationEntity(
     val signHeightInches: Double,
     val plaqueHeightInches: Double,
     val topRecessInches: Double,
-    val roadDropInches: Double,
+    val roadDropInches: Double, // Magnitude of elevation offset
+    val elevationDirectionName: String = "BELOW_ROAD",
+    val mountTypeName: String = "ANCHOR_BASE",
     val baseEmbedmentInches: Double,
     val exactTotalInches: Double,
     val recommendedStockFeet: Int?,

@@ -203,11 +203,23 @@ fun ResultHeroCard(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            // Visual Proportional Breakdown Bar (Above Road | Road Drop | 8" Base)
+            // Visual Proportional Breakdown Bar (Above Surface/Road | Drop | Base)
             val total = result.exactTotalInches.coerceAtLeast(1.0)
-            val aboveWeight = (result.effectiveAboveRoadInches / total).toFloat().coerceAtLeast(0.05f)
-            val dropWeight = (result.effectiveRoadDropInches / total).toFloat()
-            val baseWeight = (result.baseEmbedmentInches / total).toFloat().coerceAtLeast(0.04f)
+            val isRaised = result.elevationDirection == com.example.domain.ElevationDirection.ABOVE_ROAD
+            val isFlush = result.mountType == com.example.domain.MountType.FLUSH_MOUNT
+
+            val primaryPostInches = if (isRaised) {
+                result.postLengthAboveMountSurfaceInches
+            } else {
+                result.effectiveAboveRoadInches
+            }
+            val aboveWeight = (primaryPostInches / total).toFloat().coerceAtLeast(0.05f)
+            val dropWeight = if (!isRaised && result.effectiveElevationOffsetInches > 0.05) {
+                (result.effectiveElevationOffsetInches / total).toFloat()
+            } else 0f
+            val baseWeight = if (!isFlush && result.baseEmbedmentInches > 0.05) {
+                (result.baseEmbedmentInches / total).toFloat().coerceAtLeast(0.04f)
+            } else 0f
 
             Row(
                 modifier = Modifier
@@ -231,12 +243,14 @@ fun ResultHeroCard(
                             .background(diagramColors.dropAccent)
                     )
                 }
-                Box(
-                    modifier = Modifier
-                        .weight(baseWeight)
-                        .height(10.dp)
-                        .background(diagramColors.baseAccent)
-                )
+                if (baseWeight > 0.005f) {
+                    Box(
+                        modifier = Modifier
+                            .weight(baseWeight)
+                            .height(10.dp)
+                            .background(diagramColors.baseAccent)
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -247,18 +261,24 @@ fun ResultHeroCard(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 BreakdownMetric(
-                    label = "Above Road",
-                    value = PostLengthCalculator.formatFeetInches(result.effectiveAboveRoadInches),
+                    label = if (isRaised) "Above Surface" else "Above Road",
+                    value = PostLengthCalculator.formatFeetInches(primaryPostInches),
                     accent = diagramColors.clearanceAccent
                 )
                 BreakdownMetric(
-                    label = "Road Drop",
-                    value = PostLengthCalculator.formatInches(result.effectiveRoadDropInches),
+                    label = if (isRaised) "Surface Rise" else "Road Drop",
+                    value = if (result.effectiveElevationOffsetInches < 0.05) {
+                        "0\""
+                    } else if (isRaised) {
+                        "-${PostLengthCalculator.formatInches(result.effectiveElevationOffsetInches)}"
+                    } else {
+                        "+${PostLengthCalculator.formatInches(result.effectiveElevationOffsetInches)}"
+                    },
                     accent = diagramColors.dropAccent
                 )
                 BreakdownMetric(
-                    label = "Into Base",
-                    value = PostLengthCalculator.formatInches(result.baseEmbedmentInches),
+                    label = if (isFlush) "Flush Mount" else "Into Base",
+                    value = if (isFlush) "0\"" else "+${PostLengthCalculator.formatInches(result.baseEmbedmentInches)}",
                     accent = diagramColors.baseAccent
                 )
             }

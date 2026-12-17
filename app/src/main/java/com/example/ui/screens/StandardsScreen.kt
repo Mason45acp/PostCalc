@@ -103,7 +103,7 @@ fun StandardsScreen(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
-                                text = "Post = Height Above Road + Road Drop + 8\" Base",
+                                text = "Post = Above Road + Drop (or - Rise) + Base (8\" or 0\" Flush)",
                                 style = MaterialTheme.typography.labelLarge.copy(
                                     fontFamily = JetBrainsMonoFamily,
                                     fontWeight = FontWeight.Bold
@@ -261,7 +261,9 @@ fun StandardsScreen(
                         mountingHeightInches = preset.mountingHeightInches,
                         signHeightInches = preset.signHeightInches,
                         plaqueHeightInches = preset.plaqueHeightInches,
+                        elevationDirection = preset.elevationDirection,
                         roadDropInches = preset.defaultDropInches,
+                        mountType = preset.mountType,
                         signShape = preset.signShape,
                         includeOddStockLengths = preferences.includeOddStockLengths
                     )
@@ -314,8 +316,18 @@ fun StandardsScreen(
                                 style = MaterialTheme.typography.titleMedium,
                                 color = colorScheme.onSurface
                             )
+                            val presetElevText = if (preset.elevationDirection == com.example.domain.ElevationDirection.ABOVE_ROAD) {
+                                "${preset.defaultDropInches.toInt()}\" rise"
+                            } else {
+                                "${preset.defaultDropInches.toInt()}\" drop"
+                            }
+                            val presetMountText = if (preset.mountType == com.example.domain.MountType.FLUSH_MOUNT) {
+                                "0\" flush mount"
+                            } else {
+                                "8\" base"
+                            }
                             Text(
-                                text = "${preset.subtitle} • ${preset.defaultDropInches.toInt()}\" drop + 8\" base",
+                                text = "${preset.subtitle} • $presetElevText + $presetMountText",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = colorScheme.onSurfaceVariant
                             )

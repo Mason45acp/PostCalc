@@ -337,6 +337,7 @@ fun RoadDropInputCard(
     input: PostCalculationInput,
     result: PostCalculationResult,
     unitStyle: UnitInputStyle,
+    onElevationDirectionChange: (com.example.domain.ElevationDirection) -> Unit,
     onDropModeChange: (DropInputMode) -> Unit,
     onRoadDropChange: (Double) -> Unit,
     onLateralOffsetChange: (Double) -> Unit,
@@ -345,14 +346,43 @@ fun RoadDropInputCard(
 ) {
     val diagramColors = LocalDiagramColors.current
     val colorScheme = MaterialTheme.colorScheme
+    val isRaised = input.elevationDirection == com.example.domain.ElevationDirection.ABOVE_ROAD
+    val badgeText = when {
+        result.effectiveElevationOffsetInches < 0.05 -> "0\" level"
+        isRaised -> "+${PostLengthCalculator.formatInches(result.effectiveElevationOffsetInches)} rise"
+        else -> "-${PostLengthCalculator.formatInches(result.effectiveElevationOffsetInches)} drop"
+    }
 
     InputSectionCard(
         title = stringResource(R.string.section_drop_title),
-        badgeText = "${PostLengthCalculator.formatInches(result.effectiveRoadDropInches)} drop",
+        badgeText = badgeText,
         icon = Icons.Filled.Terrain,
         accentColor = diagramColors.dropAccent,
         modifier = modifier.testTag("road_drop_card")
     ) {
+        // Primary Direction Toggle: Surface Below Road (Drop) vs Above Road (Rise)
+        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+            SegmentedButton(
+                selected = !isRaised,
+                onClick = { onElevationDirectionChange(com.example.domain.ElevationDirection.BELOW_ROAD) },
+                shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
+                modifier = Modifier.testTag("elev_below_road_button")
+            ) {
+                Text(text = stringResource(R.string.mode_below_road), maxLines = 1)
+            }
+            SegmentedButton(
+                selected = isRaised,
+                onClick = { onElevationDirectionChange(com.example.domain.ElevationDirection.ABOVE_ROAD) },
+                shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
+                modifier = Modifier.testTag("elev_above_road_button")
+            ) {
+                Text(text = stringResource(R.string.mode_above_road), maxLines = 1)
+            }
+        }
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        // Measurement Method Toggle: Direct vs Offset & Slope
         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
             SegmentedButton(
                 selected = input.dropInputMode == DropInputMode.DIRECT_DROP,
@@ -376,7 +406,11 @@ fun RoadDropInputCard(
 
         if (input.dropInputMode == DropInputMode.DIRECT_DROP) {
             Text(
-                text = stringResource(R.string.label_road_drop),
+                text = if (isRaised) {
+                    stringResource(R.string.label_road_rise)
+                } else {
+                    stringResource(R.string.label_road_drop)
+                },
                 style = MaterialTheme.typography.titleSmall,
                 color = colorScheme.onSurface
             )
@@ -413,7 +447,6 @@ fun RoadDropInputCard(
                 onValueChange = onRoadDropChange
             )
         } else {
-            // Offset & Slope Helper
             Text(
                 text = stringResource(R.string.label_lateral_offset) + " (${PostLengthCalculator.formatNumberClean(input.lateralOffsetFeet)} ft)",
                 style = MaterialTheme.typography.titleSmall,
@@ -468,12 +501,12 @@ fun RoadDropInputCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Calculated Vertical Drop",
+                        text = if (isRaised) "Calculated Vertical Rise" else "Calculated Vertical Drop",
                         style = MaterialTheme.typography.bodyMedium,
                         color = colorScheme.onSecondaryContainer
                     )
                     Text(
-                        text = "${PostLengthCalculator.formatFeetInches(result.effectiveRoadDropInches)} (${PostLengthCalculator.formatInches(result.effectiveRoadDropInches)})",
+                        text = "${PostLengthCalculator.formatFeetInches(result.effectiveElevationOffsetInches)} (${PostLengthCalculator.formatInches(result.effectiveElevationOffsetInches)})",
                         style = MaterialTheme.typography.titleSmall.copy(
                             fontFamily = JetBrainsMonoFamily,
                             fontWeight = FontWeight.Bold
@@ -486,10 +519,12 @@ fun RoadDropInputCard(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BaseEmbedmentCard(
     input: PostCalculationInput,
     result: PostCalculationResult,
+    onMountTypeChange: (com.example.domain.MountType) -> Unit,
     onToggleLock: () -> Unit,
     onBaseDepthChange: (Double) -> Unit,
     onResetToEightInches: () -> Unit,
@@ -497,97 +532,150 @@ fun BaseEmbedmentCard(
 ) {
     val diagramColors = LocalDiagramColors.current
     val colorScheme = MaterialTheme.colorScheme
+    val isFlush = input.mountType == com.example.domain.MountType.FLUSH_MOUNT
+    val isRaised = result.elevationDirection == com.example.domain.ElevationDirection.ABOVE_ROAD
 
     InputSectionCard(
         title = stringResource(R.string.section_base_title),
-        badgeText = "${PostLengthCalculator.formatInches(result.baseEmbedmentInches)} in base",
+        badgeText = if (isFlush) "0\" flush mount" else "${PostLengthCalculator.formatInches(result.baseEmbedmentInches)} in base",
         icon = Icons.Filled.Foundation,
         accentColor = diagramColors.baseAccent,
         modifier = modifier.testTag("base_embedment_card")
     ) {
-        Surface(
-            shape = MaterialTheme.shapes.medium,
-            color = colorScheme.tertiaryContainer.copy(alpha = 0.45f),
-            border = BorderStroke(1.dp, diagramColors.baseAccent.copy(alpha = 0.35f)),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+            SegmentedButton(
+                selected = !isFlush,
+                onClick = { onMountTypeChange(com.example.domain.MountType.ANCHOR_BASE) },
+                shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
+                modifier = Modifier.testTag("mount_anchor_base_button")
             ) {
-                Column(modifier = Modifier.weight(1f)) {
+                Text(text = stringResource(R.string.mode_anchor_base), maxLines = 1)
+            }
+            SegmentedButton(
+                selected = isFlush,
+                onClick = { onMountTypeChange(com.example.domain.MountType.FLUSH_MOUNT) },
+                shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
+                modifier = Modifier.testTag("mount_flush_button")
+            ) {
+                Text(text = stringResource(R.string.mode_flush_mount), maxLines = 1)
+            }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        if (isFlush) {
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = colorScheme.tertiaryContainer.copy(alpha = 0.45f),
+                border = BorderStroke(1.dp, diagramColors.baseAccent.copy(alpha = 0.35f)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
                     Text(
-                        text = if (input.baseDepthLocked) {
-                            stringResource(R.string.label_base_locked)
-                        } else {
-                            stringResource(R.string.label_base_unlocked)
-                        },
+                        text = stringResource(R.string.label_flush_mount_title),
                         style = MaterialTheme.typography.titleSmall,
                         color = colorScheme.onTertiaryContainer
                     )
+                    Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = stringResource(R.string.label_base_embedment_standard),
+                        text = stringResource(R.string.label_flush_mount_desc),
                         style = MaterialTheme.typography.bodySmall,
                         color = colorScheme.onSurfaceVariant
                     )
                 }
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (!input.baseDepthLocked && abs(input.baseEmbedmentInches - 8.0) > 0.05) {
-                        TextButton(
-                            onClick = onResetToEightInches,
-                            modifier = Modifier.testTag("reset_base_8in_button")
-                        ) {
-                            Text(text = stringResource(R.string.action_reset_base_8in))
-                        }
-                    }
-                    IconButton(
-                        onClick = onToggleLock,
-                        modifier = Modifier
-                            .size(48.dp)
-                            .testTag("toggle_base_lock_button")
-                    ) {
-                        Icon(
-                            imageVector = if (input.baseDepthLocked) Icons.Filled.Lock else Icons.Filled.LockOpen,
-                            contentDescription = stringResource(R.string.cd_toggle_base_lock),
-                            tint = diagramColors.baseAccent
+            }
+        } else {
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = colorScheme.tertiaryContainer.copy(alpha = 0.45f),
+                border = BorderStroke(1.dp, diagramColors.baseAccent.copy(alpha = 0.35f)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = if (input.baseDepthLocked) {
+                                stringResource(R.string.label_base_locked)
+                            } else {
+                                stringResource(R.string.label_base_unlocked)
+                            },
+                            style = MaterialTheme.typography.titleSmall,
+                            color = colorScheme.onTertiaryContainer
                         )
+                        Text(
+                            text = stringResource(R.string.label_base_embedment_standard),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (!input.baseDepthLocked && abs(input.baseEmbedmentInches - 8.0) > 0.05) {
+                            TextButton(
+                                onClick = onResetToEightInches,
+                                modifier = Modifier.testTag("reset_base_8in_button")
+                            ) {
+                                Text(text = stringResource(R.string.action_reset_base_8in))
+                            }
+                        }
+                        IconButton(
+                            onClick = onToggleLock,
+                            modifier = Modifier
+                                .size(48.dp)
+                                .testTag("toggle_base_lock_button")
+                        ) {
+                            Icon(
+                                imageVector = if (input.baseDepthLocked) Icons.Filled.Lock else Icons.Filled.LockOpen,
+                                contentDescription = stringResource(R.string.cd_toggle_base_lock),
+                                tint = diagramColors.baseAccent
+                            )
+                        }
                     }
                 }
             }
-        }
 
-        AnimatedVisibility(visible = !input.baseDepthLocked) {
-            Column(modifier = Modifier.padding(top = 12.dp)) {
-                InchesStepperRow(
-                    valueInches = input.baseEmbedmentInches,
-                    stepInches = 1.0,
-                    maxInches = 48.0,
-                    label = "Custom Base Embedment (in)",
-                    testTagPrefix = "base_depth",
-                    onValueChange = onBaseDepthChange
-                )
+            AnimatedVisibility(visible = !input.baseDepthLocked) {
+                Column(modifier = Modifier.padding(top = 12.dp)) {
+                    InchesStepperRow(
+                        valueInches = input.baseEmbedmentInches,
+                        stepInches = 1.0,
+                        maxInches = 48.0,
+                        label = "Custom Base Embedment (in)",
+                        testTagPrefix = "base_depth",
+                        onValueChange = onBaseDepthChange
+                    )
+                }
             }
         }
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Summary line: Total depth below road elevation (Drop + 8" Base)
+        // Live equation summary for Surface -> Bottom of Post
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Road Edge → Bottom of Base Sleeve",
+                text = if (isFlush) "Post Above Surface + 0\" Flush" else "Post Above Surface + Base Depth",
                 style = MaterialTheme.typography.bodySmall,
                 color = colorScheme.onSurfaceVariant
             )
+            val eq = if (isFlush) {
+                "${PostLengthCalculator.formatFeetInches(result.postLengthAboveMountSurfaceInches)} + 0\" = ${PostLengthCalculator.formatFeetInches(result.exactTotalInches)}"
+            } else if (isRaised) {
+                "${PostLengthCalculator.formatFeetInches(result.postLengthAboveMountSurfaceInches)} + ${PostLengthCalculator.formatInches(result.baseEmbedmentInches)} = ${PostLengthCalculator.formatFeetInches(result.exactTotalInches)}"
+            } else {
+                "${PostLengthCalculator.formatInches(result.effectiveElevationOffsetInches)} drop + ${PostLengthCalculator.formatInches(result.baseEmbedmentInches)} base = ${PostLengthCalculator.formatInches(result.belowRoadTotalInches)}"
+            }
             Text(
-                text = "${PostLengthCalculator.formatInches(result.effectiveRoadDropInches)} + ${PostLengthCalculator.formatInches(result.baseEmbedmentInches)} = ${PostLengthCalculator.formatInches(result.belowRoadTotalInches)}",
+                text = eq,
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                 color = diagramColors.baseAccent
             )

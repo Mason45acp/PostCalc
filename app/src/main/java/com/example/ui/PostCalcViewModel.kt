@@ -8,8 +8,10 @@ import com.example.data.SavedCalculationEntity
 import com.example.data.UserPreferences
 import com.example.domain.AppThemeMode
 import com.example.domain.DropInputMode
+import com.example.domain.ElevationDirection
 import com.example.domain.FieldPreset
 import com.example.domain.HeightInputMode
+import com.example.domain.MountType
 import com.example.domain.PostCalculationInput
 import com.example.domain.PostCalculationResult
 import com.example.domain.PostLengthCalculator
@@ -24,6 +26,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 
 enum class PostCalcTab {
     CALCULATOR,
@@ -142,13 +145,17 @@ class PostCalcViewModel(
         rawInput.update { it.copy(topRecessInches = inches.coerceIn(0.0, 24.0)) }
     }
 
+    fun setElevationDirection(direction: ElevationDirection) {
+        rawInput.update { it.copy(elevationDirection = direction) }
+    }
+
     fun setDropInputMode(mode: DropInputMode) {
         rawInput.update { current ->
             if (current.dropInputMode == mode) return@update current
             if (mode == DropInputMode.DIRECT_DROP) {
-                val computedDrop = ((current.lateralOffsetFeet / current.slopeRatioHorizontal.coerceAtLeast(1.0)) * 12.0)
+                val computedOffset = ((current.lateralOffsetFeet / current.slopeRatioHorizontal.coerceAtLeast(1.0)) * 12.0)
                     .coerceIn(0.0, 144.0)
-                current.copy(dropInputMode = mode, roadDropInches = computedDrop)
+                current.copy(dropInputMode = mode, roadDropInches = computedOffset)
             } else {
                 current.copy(dropInputMode = mode)
             }
@@ -167,10 +174,17 @@ class PostCalcViewModel(
         rawInput.update { it.copy(slopeRatioHorizontal = horizontalToOne.coerceIn(1.0, 20.0)) }
     }
 
+    fun setMountType(mountType: MountType) {
+        rawInput.update { current ->
+            current.copy(mountType = mountType)
+        }
+    }
+
     fun toggleBaseDepthLock() {
         rawInput.update { current ->
             val nextLocked = !current.baseDepthLocked
             current.copy(
+                mountType = MountType.ANCHOR_BASE,
                 baseDepthLocked = nextLocked,
                 baseEmbedmentInches = if (nextLocked) {
                     PostCalculationInput.STANDARD_BASE_EMBEDMENT_INCHES
@@ -184,6 +198,7 @@ class PostCalcViewModel(
     fun updateBaseEmbedmentInches(inches: Double) {
         rawInput.update {
             it.copy(
+                mountType = MountType.ANCHOR_BASE,
                 baseDepthLocked = false,
                 baseEmbedmentInches = inches.coerceIn(0.0, 48.0)
             )
@@ -193,6 +208,7 @@ class PostCalcViewModel(
     fun resetBaseToEightInches() {
         rawInput.update {
             it.copy(
+                mountType = MountType.ANCHOR_BASE,
                 baseDepthLocked = true,
                 baseEmbedmentInches = PostCalculationInput.STANDARD_BASE_EMBEDMENT_INCHES
             )
@@ -229,7 +245,9 @@ class PostCalcViewModel(
             signHeightInches = state.input.signHeightInches,
             plaqueHeightInches = state.input.plaqueHeightInches,
             topRecessInches = state.input.topRecessInches,
-            roadDropInches = state.result.effectiveRoadDropInches,
+            roadDropInches = state.result.effectiveElevationOffsetInches,
+            elevationDirectionName = state.result.elevationDirection.name,
+            mountTypeName = state.result.mountType.name,
             baseEmbedmentInches = state.result.baseEmbedmentInches,
             exactTotalInches = state.result.exactTotalInches,
             recommendedStockFeet = state.result.recommendedStockFeet,
@@ -248,9 +266,18 @@ class PostCalcViewModel(
             .getOrDefault(SignShape.DIAMOND_WARNING)
         val heightMode = runCatching { HeightInputMode.valueOf(entity.heightInputModeName) }
             .getOrDefault(HeightInputMode.CLEARANCE_PLUS_SIGN)
+        val elevDir = runCatching { ElevationDirection.valueOf(entity.elevationDirectionName) }
+            .getOrDefault(ElevationDirection.BELOW_ROAD)
+        val mountType = runCatching { MountType.valueOf(entity.mountTypeName) }
+            .getOrDefault(MountType.ANCHOR_BASE)
         val totalAbove = (entity.mountingHeightInches + entity.signHeightInches + entity.plaqueHeightInches - entity.topRecessInches)
             .coerceAtLeast(0.0)
-        val isStandard8 = kotlin.math.abs(entity.baseEmbedmentInches - PostCalculationInput.STANDARD_BASE_EMBEDMENT_INCHES) < 0.05
+        val savedBaseDepth = if (mountType == MountType.FLUSH_MOUNT) {
+            PostCalculationInput.STANDARD_BASE_EMBEDMENT_INCHES
+        } else {
+            entity.baseEmbedmentInches
+        }
+        val isStandard8 = abs(savedBaseDepth - PostCalculationInput.STANDARD_BASE_EMBEDMENT_INCHES) < 0.05
 
         rawInput.value = PostCalculationInput(
             heightInputMode = heightMode,
@@ -259,9 +286,11 @@ class PostCalcViewModel(
             signHeightInches = entity.signHeightInches,
             plaqueHeightInches = entity.plaqueHeightInches,
             topRecessInches = entity.topRecessInches,
+            elevationDirection = elevDir,
             dropInputMode = DropInputMode.DIRECT_DROP,
             roadDropInches = entity.roadDropInches,
-            baseEmbedmentInches = entity.baseEmbedmentInches,
+            mountType = mountType,
+            baseEmbedmentInches = savedBaseDepth,
             baseDepthLocked = isStandard8,
             signShape = shape
         )
@@ -287,8 +316,10 @@ class PostCalcViewModel(
                 signHeightInches = preset.signHeightInches,
                 plaqueHeightInches = preset.plaqueHeightInches,
                 topRecessInches = 0.0,
+                elevationDirection = preset.elevationDirection,
                 dropInputMode = DropInputMode.DIRECT_DROP,
                 roadDropInches = preset.defaultDropInches,
+                mountType = preset.mountType,
                 baseEmbedmentInches = PostCalculationInput.STANDARD_BASE_EMBEDMENT_INCHES,
                 baseDepthLocked = true,
                 signShape = preset.signShape
@@ -346,6 +377,17 @@ class PostCalcViewModel(
             "$ft ft Stock Post ($trim)"
         } ?: "Custom / Splice Required"
 
+        val elevLabel = if (entity.elevationDirectionName == ElevationDirection.ABOVE_ROAD.name) {
+            "Surface Above Road (Rise): -${PostLengthCalculator.formatInches(entity.roadDropInches)}"
+        } else {
+            "Surface Below Road (Drop): +${PostLengthCalculator.formatInches(entity.roadDropInches)}"
+        }
+        val mountLabel = if (entity.mountTypeName == MountType.FLUSH_MOUNT.name) {
+            "Mount Type: Flush Mount (0\" level with surface)"
+        } else {
+            "Mount Type: Anchor Base (${PostLengthCalculator.formatInches(entity.baseEmbedmentInches)} deep)"
+        }
+
         return buildString {
             appendLine("=== ${entity.label} ===")
             appendLine("Recommended Post: $stockLine")
@@ -353,8 +395,8 @@ class PostCalcViewModel(
             appendLine("---")
             appendLine("Mounting Clearance: ${PostLengthCalculator.formatFeetInches(entity.mountingHeightInches)}")
             appendLine("Sign Assembly: ${PostLengthCalculator.formatInches(entity.signHeightInches + entity.plaqueHeightInches)}")
-            appendLine("Road-to-Base Drop: ${PostLengthCalculator.formatInches(entity.roadDropInches)}")
-            appendLine("Base Embedment: ${PostLengthCalculator.formatInches(entity.baseEmbedmentInches)}")
+            appendLine(elevLabel)
+            appendLine(mountLabel)
             if (entity.notes.isNotBlank()) {
                 appendLine("Notes: ${entity.notes}")
             }

@@ -1081,16 +1081,16 @@
 
               <div class="metrics-row">
                 <div>
-                  <div class="metric-label">Above Road</div>
+                  <div id="metricAboveLabel" class="metric-label">Above Road</div>
                   <div id="metricAbove" class="metric-val" style="color: var(--diag-clear);">9' 6"</div>
                 </div>
                 <div>
-                  <div class="metric-label">Road Drop</div>
-                  <div id="metricDrop" class="metric-val" style="color: var(--diag-drop);">12"</div>
+                  <div id="metricDropLabel" class="metric-label">Road Drop</div>
+                  <div id="metricDrop" class="metric-val" style="color: var(--diag-drop);">+12"</div>
                 </div>
                 <div>
-                  <div class="metric-label">Into Base</div>
-                  <div id="metricBase" class="metric-val" style="color: var(--diag-base-stroke);">8"</div>
+                  <div id="metricBaseLabel" class="metric-label">Into Base</div>
+                  <div id="metricBase" class="metric-val" style="color: var(--diag-base-stroke);">+8"</div>
                 </div>
               </div>
 
@@ -1115,12 +1115,12 @@
               <div class="diagram-header">
                 <span class="diagram-title">ELEVATION CROSS-SECTION</span>
                 <div class="legend">
-                  <span><i class="dot" style="background: var(--diag-clear);"></i>Above</span>
-                  <span><i class="dot" style="background: var(--diag-drop);"></i>Drop</span>
-                  <span><i class="dot" style="background: var(--diag-base-stroke);"></i>Base</span>
+                  <span><i class="dot" style="background: var(--diag-clear);"></i>Post</span>
+                  <span><i class="dot" style="background: var(--diag-drop);"></i><span id="legendDropLabel">Drop</span></span>
+                  <span><i class="dot" style="background: var(--diag-base-stroke);"></i><span id="legendBaseLabel">Base</span></span>
                 </div>
               </div>
-              <svg id="diagramSvg" class="diagram-svg" viewBox="0 0 360 270" role="img" aria-label="Interactive elevation cross-section diagram showing road level, shoulder drop, 8-inch base embedment, steel post, and road sign"></svg>
+              <svg id="diagramSvg" class="diagram-svg" viewBox="0 0 360 270" role="img" aria-label="Interactive elevation cross-section diagram showing road level, raised or dropped mount surface, anchor base or flush mount plate, steel post, and road sign"></svg>
             </div>
           </div>
 
@@ -1205,21 +1205,26 @@
                   <span class="card-icon" style="background: color-mix(in srgb, var(--diag-drop) 16%, transparent); color: var(--diag-drop);">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="m14 6-3.75 5 2.85 3.8-1.6 1.2C9.81 13.75 7 10 7 10l-6 8h22L14 6z"/></svg>
                   </span>
-                  <h3 class="card-title">Road-to-Base Elevation Drop</h3>
+                  <h3 class="card-title">Road-to-Surface Elevation</h3>
                 </div>
                 <span id="badgeRoadDrop" class="card-badge" style="background: color-mix(in srgb, var(--diag-drop) 14%, transparent); color: var(--diag-drop);">12" drop</span>
               </div>
 
-              <div class="segmented" role="group" aria-label="Drop input mode">
-                <button id="segDirectDrop" class="seg-btn active" type="button">Direct Drop</button>
+              <div class="segmented" role="group" aria-label="Surface elevation relative to road">
+                <button id="segBelowRoad" class="seg-btn active" type="button">Below Road (Drop)</button>
+                <button id="segAboveRoad" class="seg-btn" type="button">Above Road (Rise)</button>
+              </div>
+
+              <div class="segmented" role="group" aria-label="Elevation input mode" style="margin-top: 8px;">
+                <button id="segDirectDrop" class="seg-btn active" type="button">Direct Measure</button>
                 <button id="segSlopeDrop" class="seg-btn" type="button">Offset &amp; Slope</button>
               </div>
 
               <div id="directDropPanel">
-                <div class="field-label">Vertical Drop from Road Edge to Base</div>
+                <div id="directDropLabel" class="field-label">Vertical Drop from Road Edge to Base</div>
                 <div id="dropPresets" class="chip-row"></div>
                 <div id="dropInputContainer"></div>
-                <input id="dropSlider" class="range-slider amber" type="range" min="0" max="60" step="1" value="12" aria-label="Road drop slider" />
+                <input id="dropSlider" class="range-slider amber" type="range" min="0" max="60" step="1" value="12" aria-label="Road elevation offset slider" />
               </div>
 
               <div id="slopeDropPanel" class="hidden">
@@ -1233,11 +1238,11 @@
                   <button class="step-btn" id="offsetPlus" type="button" aria-label="Increase lateral offset">+</button>
                 </div>
 
-                <div class="field-label">Shoulder / Ditch Slope</div>
+                <div class="field-label">Shoulder / Embankment Slope</div>
                 <div id="slopePresets" class="chip-row"></div>
 
                 <div class="advisory-box" style="justify-content: space-between;">
-                  <span>Calculated Vertical Drop</span>
+                  <span id="slopeDropLabel">Calculated Vertical Drop</span>
                   <span id="slopeComputedDrop" class="mono-strong">1' 0" (12")</span>
                 </div>
               </div>
@@ -1249,35 +1254,49 @@
                   <span class="card-icon" style="background: color-mix(in srgb, var(--diag-base-stroke) 16%, transparent); color: var(--diag-base-stroke);">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 12h3L12 3 2 12h3v3H3v2h2v3h2v-3h4v3h2v-3h4v3h2v-3h2v-2h-2v-3zm-12 3v-4.81l4-3.6V15H7zm6 0V6.59l4 3.6V15h-4z"/></svg>
                   </span>
-                  <h3 class="card-title">Base Embedment Depth</h3>
+                  <h3 class="card-title">Base &amp; Mount Type</h3>
                 </div>
                 <span id="badgeBaseDepth" class="card-badge" style="background: color-mix(in srgb, var(--diag-base-stroke) 14%, transparent); color: var(--diag-base-stroke);">8" in base</span>
               </div>
 
-              <div class="base-banner">
-                <div>
-                  <div id="baseLockTitle" style="font-size: 13px; font-weight: 700; color: var(--on-tertiary-container);">Locked to 8" Standard</div>
-                  <div style="font-size: 12px; color: var(--on-surface-variant);">Standard 8 in. into anchor base sleeve</div>
+              <div class="segmented" role="group" aria-label="Post mount type" style="margin-bottom: 10px;">
+                <button id="segAnchorBase" class="seg-btn active" type="button">Anchor Base (8")</button>
+                <button id="segFlushMount" class="seg-btn" type="button">Flush Mount (0")</button>
+              </div>
+
+              <div id="anchorBasePanel">
+                <div class="base-banner">
+                  <div>
+                    <div id="baseLockTitle" style="font-size: 13px; font-weight: 700; color: var(--on-tertiary-container);">Locked to 8" Standard</div>
+                    <div style="font-size: 12px; color: var(--on-surface-variant);">Standard 8 in. into anchor base sleeve</div>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 4px;">
+                    <button id="btnResetBase8" class="btn-text hidden" type="button">Reset 8"</button>
+                    <button id="btnToggleBaseLock" class="icon-btn" type="button" aria-label="Toggle 8-inch base lock" style="color: var(--diag-base-stroke);"></button>
+                  </div>
                 </div>
-                <div style="display: flex; align-items: center; gap: 4px;">
-                  <button id="btnResetBase8" class="btn-text hidden" type="button">Reset 8"</button>
-                  <button id="btnToggleBaseLock" class="icon-btn" type="button" aria-label="Toggle 8-inch base lock" style="color: var(--diag-base-stroke);"></button>
+
+                <div id="customBasePanel" class="hidden" style="margin-top: 10px;">
+                  <div class="stepper-row">
+                    <button class="step-btn" id="baseMinus" type="button" aria-label="Decrease base depth">−</button>
+                    <div class="input-box">
+                      <label for="baseInput">Custom Base Embedment (in)</label>
+                      <input id="baseInput" class="num-input" type="number" inputmode="decimal" min="0" max="48" step="0.5" value="8" />
+                    </div>
+                    <button class="step-btn" id="basePlus" type="button" aria-label="Increase base depth">+</button>
+                  </div>
                 </div>
               </div>
 
-              <div id="customBasePanel" class="hidden" style="margin-top: 10px;">
-                <div class="stepper-row">
-                  <button class="step-btn" id="baseMinus" type="button" aria-label="Decrease base depth">−</button>
-                  <div class="input-box">
-                    <label for="baseInput">Custom Base Embedment (in)</label>
-                    <input id="baseInput" class="num-input" type="number" inputmode="decimal" min="0" max="48" step="0.5" value="8" />
-                  </div>
-                  <button class="step-btn" id="basePlus" type="button" aria-label="Increase base depth">+</button>
+              <div id="flushMountBanner" class="base-banner hidden">
+                <div>
+                  <div style="font-size: 13px; font-weight: 700; color: var(--on-tertiary-container);">Flush Mount — Level with Surface</div>
+                  <div style="font-size: 12px; color: var(--on-surface-variant);">Base removed; post mounts flush at 0" embedment on the raised, level, or dropped surface.</div>
                 </div>
               </div>
 
               <div class="base-summary">
-                <span>Road Edge → Bottom of Base Sleeve</span>
+                <span id="belowRoadLabel">Road Edge → Bottom of Base Sleeve</span>
                 <span id="belowRoadFormula" class="mono-strong" style="color: var(--diag-base-stroke);">12" + 8" = 20"</span>
               </div>
             </div>
@@ -1300,10 +1319,10 @@
           <div class="card" style="background: color-mix(in srgb, var(--primary-container) 65%, var(--surface)); border-color: color-mix(in srgb, var(--primary) 35%, transparent);">
             <h3 style="margin: 0 0 8px; font-size: 16px; color: var(--on-primary-container);">Post Length Formula</h3>
             <div style="background: var(--surface); border-radius: 10px; padding: 10px 12px; font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: var(--primary);">
-              Post = Height Above Road + Road Drop + 8" Base
+              Post = Height Above Road ± Surface Offset + Base (8" or 0")
             </div>
             <p style="margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: var(--on-primary-container); opacity: 0.9;">
-              Total Post Length = Height Above Road + Road-to-Base Drop + 8" Base Embedment. Always round up to the next available stock post length carried on your truck.
+              Drops below the road add to post length; raised banks or curbs above the road subtract from it. Use Anchor Base (8" standard) or switch to Flush Mount (0") for surface-level plates. Always round up to the next stock post length on your truck.
             </p>
           </div>
 
@@ -1312,8 +1331,8 @@
 
             <div class="switch-row">
               <div>
-                <div style="font-size: 14px; font-weight: 600;">Include Odd-Foot Stock Posts</div>
-                <div style="font-size: 12px; color: var(--on-surface-variant);">Add 7', 9', 11', 13', and 15' posts alongside standard 8'–16' stock</div>
+                <div style="font-size: 14px; font-weight: 600;">Include Additional Stock Posts</div>
+                <div style="font-size: 12px; color: var(--on-surface-variant);">Add 7', 8', 13', and 15' posts alongside standard 9', 10', 11', 12', 14', and 16' stock</div>
               </div>
               <label class="switch">
                 <input id="prefOddLengths" type="checkbox" />
@@ -1399,7 +1418,7 @@
       const STORAGE_SAVED_KEY = "postcalc_saved_v1";
       const STORAGE_PREFS_KEY = "postcalc_prefs_v1";
       const STANDARD_BASE_IN = 8.0;
-      const EVEN_STOCK = [8, 10, 12, 14, 16];
+      const STANDARD_STOCK = [9, 10, 11, 12, 14, 16];
       const ALL_STOCK = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 
       const SIGN_SHAPES = [
@@ -1411,12 +1430,13 @@
       ];
 
       const MUTCD_PRESETS = [
-        { id: "urban_stop", title: "Urban STOP Sign", subtitle: "7' 0\" clearance + 30\" octagon panel", code: "R1-1 • 30\"", signShape: "OCTAGON_STOP", mountingHeightInches: 84, signHeightInches: 30, plaqueHeightInches: 0, defaultDropInches: 6 },
-        { id: "rural_warning", title: "Rural Curve / Warning", subtitle: "5' 0\" clearance + 30\" diamond panel", code: "W1-1 • 30\"", signShape: "DIAMOND_WARNING", mountingHeightInches: 60, signHeightInches: 30, plaqueHeightInches: 0, defaultDropInches: 18 },
-        { id: "stop_all_way", title: "STOP + ALL WAY Plaque", subtitle: "7' 0\" clearance + 30\" sign + 6\" plaque", code: "R1-1 + R1-3P", signShape: "OCTAGON_STOP", mountingHeightInches: 84, signHeightInches: 30, plaqueHeightInches: 6, defaultDropInches: 8 },
-        { id: "speed_limit", title: "Speed Limit Regulatory", subtitle: "7' 0\" clearance + 30\" vertical rectangle", code: "R2-1 • 24\"×30\"", signShape: "RECTANGLE_REGULATORY", mountingHeightInches: 84, signHeightInches: 30, plaqueHeightInches: 0, defaultDropInches: 12 },
-        { id: "school_zone", title: "School Crossing Pentagon", subtitle: "7' 0\" clearance + 36\" pentagon + 12\" plaque", code: "S1-1 • 36\"", signShape: "PENTAGON_SCHOOL", mountingHeightInches: 84, signHeightInches: 36, plaqueHeightInches: 12, defaultDropInches: 10 },
-        { id: "rural_stop_36", title: "Highway Multi-Lane STOP", subtitle: "5' 0\" rural clearance + 36\" octagon on ditch slope", code: "R1-1 • 36\"", signShape: "OCTAGON_STOP", mountingHeightInches: 60, signHeightInches: 36, plaqueHeightInches: 0, defaultDropInches: 24 }
+        { id: "urban_stop", title: "Urban STOP Sign", subtitle: "7' 0\" clearance + 30\" octagon panel", code: "R1-1 • 30\"", signShape: "OCTAGON_STOP", mountingHeightInches: 84, signHeightInches: 30, plaqueHeightInches: 0, defaultDropInches: 6, elevationDirection: "BELOW_ROAD", mountType: "ANCHOR_BASE" },
+        { id: "rural_warning", title: "Rural Curve / Warning", subtitle: "5' 0\" clearance + 30\" diamond panel", code: "W1-1 • 30\"", signShape: "DIAMOND_WARNING", mountingHeightInches: 60, signHeightInches: 30, plaqueHeightInches: 0, defaultDropInches: 18, elevationDirection: "BELOW_ROAD", mountType: "ANCHOR_BASE" },
+        { id: "stop_all_way", title: "STOP + ALL WAY Plaque", subtitle: "7' 0\" clearance + 30\" sign + 6\" plaque", code: "R1-1 + R1-3P", signShape: "OCTAGON_STOP", mountingHeightInches: 84, signHeightInches: 30, plaqueHeightInches: 6, defaultDropInches: 8, elevationDirection: "BELOW_ROAD", mountType: "ANCHOR_BASE" },
+        { id: "speed_limit", title: "Speed Limit Regulatory", subtitle: "7' 0\" clearance + 30\" vertical rectangle", code: "R2-1 • 24\"×30\"", signShape: "RECTANGLE_REGULATORY", mountingHeightInches: 84, signHeightInches: 30, plaqueHeightInches: 0, defaultDropInches: 12, elevationDirection: "BELOW_ROAD", mountType: "ANCHOR_BASE" },
+        { id: "raised_curb_flush", title: "Raised Median Flush Mount", subtitle: "7' 0\" road clearance on 8\" raised curb, flush base plate", code: "Flush • +8\"", signShape: "RECTANGLE_REGULATORY", mountingHeightInches: 84, signHeightInches: 30, plaqueHeightInches: 0, defaultDropInches: 8, elevationDirection: "ABOVE_ROAD", mountType: "FLUSH_MOUNT" },
+        { id: "school_zone", title: "School Crossing Pentagon", subtitle: "7' 0\" clearance + 36\" pentagon + 12\" plaque", code: "S1-1 • 36\"", signShape: "PENTAGON_SCHOOL", mountingHeightInches: 84, signHeightInches: 36, plaqueHeightInches: 12, defaultDropInches: 10, elevationDirection: "BELOW_ROAD", mountType: "ANCHOR_BASE" },
+        { id: "rural_stop_36", title: "Highway Multi-Lane STOP", subtitle: "5' 0\" rural clearance + 36\" octagon on ditch slope", code: "R1-1 • 36\"", signShape: "OCTAGON_STOP", mountingHeightInches: 60, signHeightInches: 36, plaqueHeightInches: 0, defaultDropInches: 24, elevationDirection: "BELOW_ROAD", mountType: "ANCHOR_BASE" }
       ];
 
       function defaultInput() {
@@ -1427,10 +1447,12 @@
           signHeightInches: 30,
           plaqueHeightInches: 0,
           topRecessInches: 0,
+          elevationDirection: "BELOW_ROAD",
           dropInputMode: "DIRECT_DROP",
           roadDropInches: 12,
           lateralOffsetFeet: 6,
           slopeRatioHorizontal: 6,
+          mountType: "ANCHOR_BASE",
           baseEmbedmentInches: STANDARD_BASE_IN,
           baseDepthLocked: true,
           signShape: "DIAMOND_WARNING"
@@ -1502,10 +1524,17 @@
 
       function calculate(input, includeOdd) {
         const EPS = 1e-6;
-        const safeBase = clamp(input.baseEmbedmentInches, 0, 48);
-        const effectiveDrop = input.dropInputMode === "DIRECT_DROP"
+        const mountType = input.mountType || "ANCHOR_BASE";
+        const elevationDirection = input.elevationDirection || "BELOW_ROAD";
+        const effectiveBaseDepth = mountType === "FLUSH_MOUNT"
+          ? 0.0
+          : clamp(input.baseEmbedmentInches, 0, 48);
+
+        const offsetMagnitude = input.dropInputMode === "DIRECT_DROP"
           ? clamp(input.roadDropInches, 0, 144)
           : clamp((clamp(input.lateralOffsetFeet, 0, 40) / Math.max(1, input.slopeRatioHorizontal)) * 12, 0, 144);
+
+        const signedDrop = elevationDirection === "ABOVE_ROAD" ? -offsetMagnitude : offsetMagnitude;
 
         let effMounting, effSign, effAbove;
         if (input.heightInputMode === "CLEARANCE_PLUS_SIGN") {
@@ -1520,9 +1549,12 @@
           effMounting = Math.max(0, effAbove - effSign);
         }
 
-        const belowRoad = effectiveDrop + safeBase;
-        const exactTotal = effAbove + belowRoad;
-        const stockList = includeOdd ? ALL_STOCK : EVEN_STOCK;
+        const postAboveMountSurface = Math.max(0, effAbove + signedDrop);
+        const clearanceAboveMountSurface = Math.max(0, effMounting + signedDrop);
+        const belowRoadTotal = signedDrop + effectiveBaseDepth;
+        const exactTotal = Math.max(0, postAboveMountSurface + effectiveBaseDepth);
+
+        const stockList = includeOdd ? ALL_STOCK : STANDARD_STOCK;
         const recommendedFeet = stockList.find(ft => ft * 12 + EPS >= exactTotal) || null;
         const trimExcess = recommendedFeet !== null ? Math.max(0, recommendedFeet * 12 - exactTotal) : null;
 
@@ -1535,23 +1567,32 @@
         });
 
         let mutcdHint = null;
-        if (input.heightInputMode === "CLEARANCE_PLUS_SIGN" && effMounting < 60) {
+        if (recommendedFeet === null) {
+          mutcdHint = "Exceeds " + stockList[stockList.length - 1] + " ft standard stock — requires custom post or breakaway splice.";
+        } else if (elevationDirection === "ABOVE_ROAD" && offsetMagnitude > 0.05 && effMounting - offsetMagnitude < 0) {
+          mutcdHint = "Raised surface (" + formatInches(offsetMagnitude) + ") is higher than sign bottom (" + formatFeetInches(effMounting) + ") — increase mounting height.";
+        } else if (elevationDirection === "ABOVE_ROAD" && offsetMagnitude > 0.05 && input.heightInputMode === "CLEARANCE_PLUS_SIGN" && clearanceAboveMountSurface < 60) {
+          mutcdHint = "Sign bottom sits " + formatFeetInches(clearanceAboveMountSurface) + " above the raised surface (check sidewalk/pedestrian clearance).";
+        } else if (input.heightInputMode === "CLEARANCE_PLUS_SIGN" && effMounting < 60) {
           mutcdHint = "Mounting clearance is below 5' 0\" MUTCD rural minimum.";
         } else if (input.heightInputMode === "CLEARANCE_PLUS_SIGN" && effMounting < 84) {
           mutcdHint = "Meets 5' rural min; urban/pedestrian areas require 7' 0\".";
-        } else if (!input.baseDepthLocked && Math.abs(safeBase - STANDARD_BASE_IN) > 0.05) {
-          mutcdHint = "Using custom " + formatInches(safeBase) + " base depth (standard is 8\").";
-        } else if (recommendedFeet === null) {
-          mutcdHint = "Exceeds " + stockList[stockList.length - 1] + " ft standard stock — requires custom post or breakaway splice.";
+        } else if (mountType === "ANCHOR_BASE" && !input.baseDepthLocked && Math.abs(effectiveBaseDepth - STANDARD_BASE_IN) > 0.05) {
+          mutcdHint = "Using custom " + formatInches(effectiveBaseDepth) + " base depth (standard is 8\").";
         }
 
         return {
           effectiveMountingHeightInches: effMounting,
           effectiveSignAssemblyInches: effSign,
           effectiveAboveRoadInches: effAbove,
-          effectiveRoadDropInches: effectiveDrop,
-          baseEmbedmentInches: safeBase,
-          belowRoadTotalInches: belowRoad,
+          elevationDirection,
+          effectiveElevationOffsetInches: offsetMagnitude,
+          effectiveRoadDropInches: signedDrop,
+          postLengthAboveMountSurfaceInches: postAboveMountSurface,
+          clearanceAboveMountSurfaceInches: clearanceAboveMountSurface,
+          mountType,
+          baseEmbedmentInches: effectiveBaseDepth,
+          belowRoadTotalInches: belowRoadTotal,
           exactTotalInches: exactTotal,
           recommendedStockFeet: recommendedFeet,
           trimExcessInches: trimExcess,
@@ -1609,13 +1650,21 @@
           "---"
         ];
         if (input.heightInputMode === "CLEARANCE_PLUS_SIGN") {
-          lines.push("Mounting Clearance: " + formatFeetInches(res.effectiveMountingHeightInches));
+          lines.push("Mounting Clearance (from Road): " + formatFeetInches(res.effectiveMountingHeightInches));
           lines.push("Sign Assembly Height: " + formatInches(res.effectiveSignAssemblyInches));
         } else {
           lines.push("Total Above Road: " + formatFeetInches(res.effectiveAboveRoadInches));
         }
-        lines.push("Road-to-Base Drop: " + formatInches(res.effectiveRoadDropInches));
-        lines.push("Base Embedment Depth: " + formatInches(res.baseEmbedmentInches));
+        if (res.elevationDirection === "ABOVE_ROAD") {
+          lines.push("Surface Above Road (Rise): -" + formatInches(res.effectiveElevationOffsetInches));
+        } else {
+          lines.push("Surface Below Road (Drop): +" + formatInches(res.effectiveElevationOffsetInches));
+        }
+        if (res.mountType === "FLUSH_MOUNT") {
+          lines.push("Mount Type: Flush Mount (0\" level with surface)");
+        } else {
+          lines.push("Mount Type: Anchor Base (" + formatInches(res.baseEmbedmentInches) + " deep)");
+        }
         if (notes && notes.trim()) lines.push("Notes: " + notes.trim());
         return lines.join("\n");
       }
@@ -1634,6 +1683,10 @@
         const svg = document.getElementById("diagramSvg");
         while (svg.firstChild) svg.removeChild(svg.firstChild);
 
+        const isRaised = res.elevationDirection === "ABOVE_ROAD" && res.effectiveElevationOffsetInches > 0.2;
+        const isFlushMount = res.mountType === "FLUSH_MOUNT";
+        const signedOffset = res.effectiveRoadDropInches;
+
         const w = 360, h = 270;
         const topMargin = 20, bottomMargin = 22;
         const usableH = h - topMargin - bottomMargin;
@@ -1643,24 +1696,33 @@
           : Math.max(res.effectiveSignAssemblyInches, 18);
         const signW = rawSign > 0.5 ? Math.max(rawSign, 24) : 0;
         const mountW = input.heightInputMode === "CLEARANCE_PLUS_SIGN"
-          ? Math.max(res.effectiveMountingHeightInches, 24)
-          : Math.max(res.effectiveAboveRoadInches - signW, 24);
-        const dropW = res.effectiveRoadDropInches > 0.2 ? Math.max(res.effectiveRoadDropInches * 1.15, 18) : 0;
-        const baseW = res.baseEmbedmentInches > 0.2 ? Math.max(res.baseEmbedmentInches * 2.1, 22) : 0;
+          ? Math.max(res.effectiveMountingHeightInches, 28)
+          : Math.max(res.effectiveAboveRoadInches - signW, 28);
 
-        const totalW = Math.max(60, signW + mountW + dropW + baseW);
+        const baseW = (!isFlushMount && res.baseEmbedmentInches > 0.2) ? Math.max(res.baseEmbedmentInches * 2.0, 22) : 0;
+        const dropBelowW = signedOffset > 0.2 ? Math.max(signedOffset * 1.15, 18) : 0;
+        const riseAboveW = signedOffset < -0.2
+          ? Math.min(Math.max(Math.abs(signedOffset) * 1.1, 18), mountW * 0.72)
+          : 0;
+
+        const belowRoadVisual = Math.max(dropBelowW + baseW, 20);
+        const totalW = Math.max(60, signW + mountW + belowRoadVisual);
         const pxPer = usableH / totalW;
 
         const signPx = signW * pxPer;
         const mountPx = mountW * pxPer;
-        const dropPx = dropW * pxPer;
         const basePx = baseW * pxPer;
 
         const postTopY = topMargin;
         const signBottomY = postTopY + signPx;
         const roadY = signBottomY + mountPx;
-        const groundY = roadY + dropPx;
-        const baseBottomY = groundY + basePx;
+        let groundY = roadY;
+        if (signedOffset > 0.2) {
+          groundY = roadY + dropBelowW * pxPer;
+        } else if (signedOffset < -0.2) {
+          groundY = Math.max(signBottomY + 12, roadY - riseAboveW * pxPer);
+        }
+        const postBottomY = isFlushMount ? groundY : groundY + basePx;
 
         const roadEdgeX = w * 0.27;
         const postX = w * 0.48;
@@ -1679,9 +1741,12 @@
         ].map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
         svg.appendChild(svgEl("polygon", { points: soilPts, fill: "var(--diag-soil-top)" }));
 
-        svg.appendChild(svgEl("rect", {
-          x: 0, y: groundY + 12, width: w, height: Math.max(0, h - (groundY + 12)), fill: "var(--diag-soil-deep)"
-        }));
+        const deepSoilY = Math.max(groundY, roadY) + 14;
+        if (deepSoilY < h) {
+          svg.appendChild(svgEl("rect", {
+            x: 0, y: deepSoilY, width: w, height: Math.max(0, h - deepSoilY), fill: "var(--diag-soil-deep)"
+          }));
+        }
 
         svg.appendChild(svgEl("polyline", {
           points: `${roadEdgeX},${roadY + 2} ${postX - 18},${groundY} ${w},${groundY}`,
@@ -1701,14 +1766,14 @@
           stroke: "var(--diag-datum)", "stroke-width": 1.4, "stroke-dasharray": "6 5"
         }));
 
-        if (basePx > 4) {
+        if (!isFlushMount && basePx > 4) {
           const sW = 24;
           const sL = postX - sW / 2;
           svg.appendChild(svgEl("rect", {
             x: sL, y: groundY, width: sW, height: basePx, rx: 3,
             fill: "var(--diag-base-fill)", stroke: "var(--diag-base-stroke)", "stroke-width": 1.8
           }));
-          for (let hy = groundY + 6; hy < baseBottomY - 2; hy += 7) {
+          for (let hy = groundY + 6; hy < postBottomY - 2; hy += 7) {
             svg.appendChild(svgEl("line", {
               x1: sL + 2, y1: hy, x2: sL + sW - 2, y2: Math.max(groundY, hy - 5),
               stroke: "var(--diag-base-stroke)", "stroke-opacity": 0.45, "stroke-width": 1.2
@@ -1718,14 +1783,23 @@
             x1: sL - 5, y1: groundY, x2: sL + sW + 5, y2: groundY,
             stroke: "var(--diag-base-stroke)", "stroke-width": 3, "stroke-linecap": "round"
           }));
+        } else if (isFlushMount) {
+          const pW = 32;
+          const pH = 5;
+          svg.appendChild(svgEl("rect", {
+            x: postX - pW / 2, y: groundY - pH, width: pW, height: pH, rx: 2,
+            fill: "var(--diag-base-fill)", stroke: "var(--diag-base-stroke)", "stroke-width": 1.6
+          }));
+          svg.appendChild(svgEl("circle", { cx: postX - pW * 0.34, cy: groundY - pH - 1.5, r: 2, fill: "var(--diag-base-stroke)" }));
+          svg.appendChild(svgEl("circle", { cx: postX + pW * 0.34, cy: groundY - pH - 1.5, r: 2, fill: "var(--diag-base-stroke)" }));
         }
 
         svg.appendChild(svgEl("rect", {
           x: postX - postWidth / 2, y: postTopY, width: postWidth,
-          height: Math.max(4, baseBottomY - postTopY),
+          height: Math.max(4, postBottomY - postTopY),
           fill: "var(--diag-post)", stroke: "var(--diag-post-edge)", "stroke-width": 1.4
         }));
-        for (let holeY = postTopY + 6; holeY < baseBottomY - 4; holeY += 9) {
+        for (let holeY = postTopY + 6; holeY < postBottomY - 4; holeY += 9) {
           svg.appendChild(svgEl("circle", { cx: postX, cy: holeY, r: 1.5, fill: "var(--diag-post-hole)" }));
         }
 
@@ -1809,30 +1883,48 @@
             drawSpan(dimX, postTopY, signBottomY, "var(--diag-text-sub)");
             drawPill(labelX, (postTopY + signBottomY) / 2, "Sign " + formatInches(res.effectiveSignAssemblyInches), "var(--diag-text-sub)", "var(--diag-text)");
           }
-          drawSpan(dimX, signBottomY, roadY, "var(--diag-clear)");
-          drawPill(labelX, (signBottomY + roadY) / 2, "Clear " + formatFeetInches(res.effectiveMountingHeightInches), "var(--diag-clear)", "var(--diag-clear)");
+          const clearBottomY = isRaised ? groundY : roadY;
+          drawSpan(dimX, signBottomY, clearBottomY, "var(--diag-clear)");
+          const clearText = isRaised
+            ? "Surf " + formatFeetInches(res.clearanceAboveMountSurfaceInches)
+            : "Clear " + formatFeetInches(res.effectiveMountingHeightInches);
+          drawPill(labelX, (signBottomY + clearBottomY) / 2, clearText, "var(--diag-clear)", "var(--diag-clear)");
         } else {
-          drawSpan(dimX, postTopY, roadY, "var(--diag-clear)");
-          drawPill(labelX, (postTopY + roadY) / 2, "Above " + formatFeetInches(res.effectiveAboveRoadInches), "var(--diag-clear)", "var(--diag-clear)");
+          const aboveBottomY = isRaised ? groundY : roadY;
+          drawSpan(dimX, postTopY, aboveBottomY, "var(--diag-clear)");
+          const aboveText = isRaised
+            ? "Post " + formatFeetInches(res.postLengthAboveMountSurfaceInches)
+            : "Above " + formatFeetInches(res.effectiveAboveRoadInches);
+          drawPill(labelX, (postTopY + aboveBottomY) / 2, aboveText, "var(--diag-clear)", "var(--diag-clear)");
         }
 
-        if (dropPx > 4) {
+        if (signedOffset > 0.2) {
           drawSpan(dimX, roadY, groundY, "var(--diag-drop)");
-          drawPill(labelX, (roadY + groundY) / 2, "Drop " + formatInches(res.effectiveRoadDropInches), "var(--diag-drop)", "var(--diag-drop)");
+          drawPill(labelX, (roadY + groundY) / 2, "Drop " + formatInches(res.effectiveElevationOffsetInches), "var(--diag-drop)", "var(--diag-drop)");
+        } else if (signedOffset < -0.2) {
+          drawSpan(dimX, groundY, roadY, "var(--diag-drop)");
+          drawPill(labelX, (groundY + roadY) / 2, "Rise " + formatInches(res.effectiveElevationOffsetInches), "var(--diag-drop)", "var(--diag-drop)");
         } else {
-          drawPill(labelX, roadY - 2, "Drop 0\"", "var(--diag-drop)", "var(--diag-drop)");
+          drawPill(labelX, roadY - 2, "Level 0\"", "var(--diag-drop)", "var(--diag-drop)");
         }
 
-        if (basePx > 4) {
-          drawSpan(dimX, groundY, baseBottomY, "var(--diag-base-stroke)");
-          drawPill(labelX, (groundY + baseBottomY) / 2, "Base " + formatInches(res.baseEmbedmentInches), "var(--diag-base-stroke)", "var(--diag-base-stroke)");
+        if (!isFlushMount && basePx > 4) {
+          const baseDimX = isRaised ? dimX - 12 : dimX;
+          drawSpan(baseDimX, groundY, postBottomY, "var(--diag-base-stroke)");
+          const baseLabelY = isRaised
+            ? Math.max(postBottomY + 10, roadY + 14)
+            : (groundY + postBottomY) / 2;
+          drawPill(labelX, baseLabelY, "Base " + formatInches(res.baseEmbedmentInches), "var(--diag-base-stroke)", "var(--diag-base-stroke)");
+        } else if (isFlushMount) {
+          const flushLabelY = isRaised ? roadY + 14 : groundY + 14;
+          drawPill(labelX, flushLabelY, "Flush 0\"", "var(--diag-base-stroke)", "var(--diag-base-stroke)");
         }
 
         const totX = w * 0.14;
         svg.appendChild(svgEl("line", { x1: totX, y1: postTopY, x2: postX - postWidth, y2: postTopY, stroke: "var(--diag-clear)", "stroke-opacity": 0.5, "stroke-dasharray": "5 5" }));
-        svg.appendChild(svgEl("line", { x1: totX, y1: baseBottomY, x2: postX - 14, y2: baseBottomY, stroke: "var(--diag-base-stroke)", "stroke-opacity": 0.5, "stroke-dasharray": "5 5" }));
-        drawSpan(totX, postTopY, baseBottomY, "var(--diag-text)");
-        drawPill(6, postTopY + (roadY - postTopY) * 0.34, formatFeetInches(res.exactTotalInches), "var(--diag-text)", "var(--diag-text)");
+        svg.appendChild(svgEl("line", { x1: totX, y1: postBottomY, x2: postX - 14, y2: postBottomY, stroke: "var(--diag-base-stroke)", "stroke-opacity": 0.5, "stroke-dasharray": "5 5" }));
+        drawSpan(totX, postTopY, postBottomY, "var(--diag-text)");
+        drawPill(6, postTopY + (roadY - postTopY) * 0.30, formatFeetInches(res.exactTotalInches), "var(--diag-text)", "var(--diag-text)");
       }
 
       function renderLengthControl(containerId, valueInches, maxInches, onChange) {
@@ -1955,20 +2047,45 @@
         document.getElementById("exactFeetInText").textContent = formatFeetInches(res.exactTotalInches);
         document.getElementById("exactInchesText").textContent = formatInches(res.exactTotalInches) + " total";
 
+        const isRaised = res.elevationDirection === "ABOVE_ROAD";
+        const isFlush = res.mountType === "FLUSH_MOUNT";
+        const offsetMag = res.effectiveElevationOffsetInches;
         const tot = Math.max(1, res.exactTotalInches);
-        document.getElementById("barAbove").style.flexGrow = String(Math.max(0.05, res.effectiveAboveRoadInches / tot));
+
+        const abovePortion = isRaised ? res.postLengthAboveMountSurfaceInches : res.effectiveAboveRoadInches;
+        document.getElementById("barAbove").style.flexGrow = String(Math.max(0.05, abovePortion / tot));
+
         const dropBar = document.getElementById("barDrop");
-        if (res.effectiveRoadDropInches > 0.1) {
+        if (!isRaised && offsetMag > 0.1) {
           dropBar.classList.remove("hidden");
-          dropBar.style.flexGrow = String(res.effectiveRoadDropInches / tot);
+          dropBar.style.flexGrow = String(offsetMag / tot);
         } else {
           dropBar.classList.add("hidden");
         }
-        document.getElementById("barBase").style.flexGrow = String(Math.max(0.04, res.baseEmbedmentInches / tot));
 
-        document.getElementById("metricAbove").textContent = formatFeetInches(res.effectiveAboveRoadInches);
-        document.getElementById("metricDrop").textContent = formatInches(res.effectiveRoadDropInches);
-        document.getElementById("metricBase").textContent = formatInches(res.baseEmbedmentInches);
+        const baseBar = document.getElementById("barBase");
+        if (!isFlush && res.baseEmbedmentInches > 0.1) {
+          baseBar.classList.remove("hidden");
+          baseBar.style.flexGrow = String(Math.max(0.04, res.baseEmbedmentInches / tot));
+        } else {
+          baseBar.classList.add("hidden");
+        }
+
+        document.getElementById("metricAboveLabel").textContent = (isRaised && offsetMag > 0.05) ? "Above Surface" : "Above Road";
+        document.getElementById("metricAbove").textContent = formatFeetInches(abovePortion);
+
+        document.getElementById("metricDropLabel").textContent = isRaised ? "Surface Rise" : "Road Drop";
+        document.getElementById("metricDrop").textContent = offsetMag < 0.05
+          ? "0\""
+          : (isRaised ? "-" : "+") + formatInches(offsetMag);
+
+        document.getElementById("metricBaseLabel").textContent = isFlush ? "Flush Mount" : "Into Base";
+        document.getElementById("metricBase").textContent = isFlush
+          ? "0\""
+          : (res.baseEmbedmentInches > 0.05 ? "+" + formatInches(res.baseEmbedmentInches) : "0\"");
+
+        document.getElementById("legendDropLabel").textContent = (isRaised && offsetMag > 0.2) ? "Rise" : "Drop";
+        document.getElementById("legendBaseLabel").textContent = isFlush ? "Flush" : "Base";
 
         const strip = document.getElementById("stockStrip");
         strip.textContent = "";
@@ -1997,11 +2114,27 @@
 
         document.getElementById("badgeAboveRoad").textContent = formatFeetInches(res.effectiveAboveRoadInches);
         document.getElementById("signHeightReadout").textContent = formatInches(state.input.signHeightInches);
-        document.getElementById("badgeRoadDrop").textContent = formatInches(res.effectiveRoadDropInches) + " drop";
-        document.getElementById("slopeComputedDrop").textContent = formatFeetInches(res.effectiveRoadDropInches) + " (" + formatInches(res.effectiveRoadDropInches) + ")";
-        document.getElementById("badgeBaseDepth").textContent = formatInches(res.baseEmbedmentInches) + " in base";
-        document.getElementById("belowRoadFormula").textContent =
-          formatInches(res.effectiveRoadDropInches) + " + " + formatInches(res.baseEmbedmentInches) + " = " + formatInches(res.belowRoadTotalInches);
+        document.getElementById("badgeRoadDrop").textContent = offsetMag < 0.05
+          ? "0\" level"
+          : (isRaised ? "+" + formatInches(offsetMag) + " rise" : formatInches(offsetMag) + " drop");
+        document.getElementById("slopeComputedDrop").textContent = formatFeetInches(offsetMag) + " (" + formatInches(offsetMag) + ")";
+        document.getElementById("badgeBaseDepth").textContent = isFlush
+          ? "Flush 0\""
+          : formatInches(res.baseEmbedmentInches) + " in base";
+
+        const netSign = res.belowRoadTotalInches > 0.05 ? "+" : (res.belowRoadTotalInches < -0.05 ? "-" : "");
+        const netStr = netSign + formatInches(Math.abs(res.belowRoadTotalInches));
+        if (isRaised) {
+          document.getElementById("belowRoadLabel").textContent = "Net Post Offset vs Road Level";
+          document.getElementById("belowRoadFormula").textContent =
+            "-" + formatInches(offsetMag) + " rise + " + formatInches(res.baseEmbedmentInches) + (isFlush ? " flush" : " base") + " = " + netStr;
+        } else {
+          document.getElementById("belowRoadLabel").textContent = isFlush
+            ? "Road Edge → Flush Mount Surface"
+            : "Road Edge → Bottom of Base Sleeve";
+          document.getElementById("belowRoadFormula").textContent =
+            formatInches(offsetMag) + " + " + formatInches(res.baseEmbedmentInches) + " = " + formatInches(res.belowRoadTotalInches);
+        }
 
         document.getElementById("mountingSlider").value = String(clamp(Math.round(state.input.mountingHeightInches), 24, 120));
         document.getElementById("totalHeightSlider").value = String(clamp(Math.round(state.input.totalHeightAboveRoadInches), 48, 168));
@@ -2093,6 +2226,16 @@
           renderAll();
         });
 
+        const isRaised = inp.elevationDirection === "ABOVE_ROAD";
+        document.getElementById("segBelowRoad").classList.toggle("active", !isRaised);
+        document.getElementById("segAboveRoad").classList.toggle("active", isRaised);
+        document.getElementById("directDropLabel").textContent = isRaised
+          ? "Vertical Rise Above Road Edge"
+          : "Vertical Drop from Road Edge to Base";
+        document.getElementById("slopeDropLabel").textContent = isRaised
+          ? "Calculated Vertical Rise"
+          : "Calculated Vertical Drop";
+
         const isDirect = inp.dropInputMode === "DIRECT_DROP";
         document.getElementById("segDirectDrop").classList.toggle("active", isDirect);
         document.getElementById("segSlopeDrop").classList.toggle("active", !isDirect);
@@ -2127,6 +2270,12 @@
           inp.slopeRatioHorizontal = x.val;
           renderAll();
         });
+
+        const isFlush = inp.mountType === "FLUSH_MOUNT";
+        document.getElementById("segAnchorBase").classList.toggle("active", !isFlush);
+        document.getElementById("segFlushMount").classList.toggle("active", isFlush);
+        document.getElementById("anchorBasePanel").classList.toggle("hidden", isFlush);
+        document.getElementById("flushMountBanner").classList.toggle("hidden", !isFlush);
 
         document.getElementById("baseLockTitle").textContent = inp.baseDepthLocked ? "Locked to 8\" Standard" : "Custom Depth Unlocked";
         document.getElementById("customBasePanel").classList.toggle("hidden", inp.baseDepthLocked);
@@ -2223,12 +2372,21 @@
           top.append(meta, badge);
           card.appendChild(top);
 
+          const itemElevDir = item.elevationDirection || "BELOW_ROAD";
+          const itemMountType = item.mountType || "ANCHOR_BASE";
+          const elevText = itemElevDir === "ABOVE_ROAD"
+            ? "Rise " + formatInches(item.roadDropInches)
+            : "Drop " + formatInches(item.roadDropInches);
+          const mountText = itemMountType === "FLUSH_MOUNT"
+            ? "Flush 0\""
+            : "Base " + formatInches(item.baseEmbedmentInches);
+
           const dims = document.createElement("div");
           dims.className = "saved-dims";
           dims.textContent = "Clear " + formatFeetInches(item.mountingHeightInches) +
             " • Sign " + formatInches(item.signHeightInches + (item.plaqueHeightInches || 0)) +
-            " • Drop " + formatInches(item.roadDropInches) +
-            " • Base " + formatInches(item.baseEmbedmentInches);
+            " • " + elevText +
+            " • " + mountText;
           card.appendChild(dims);
 
           if (item.notes) {
@@ -2246,7 +2404,8 @@
           btnLoad.className = "btn-tonal";
           btnLoad.textContent = "Load";
           btnLoad.addEventListener("click", () => {
-            const isStd8 = Math.abs(item.baseEmbedmentInches - STANDARD_BASE_IN) < 0.05;
+            const loadedBase = itemMountType === "FLUSH_MOUNT" ? STANDARD_BASE_IN : item.baseEmbedmentInches;
+            const isStd8 = Math.abs(loadedBase - STANDARD_BASE_IN) < 0.05;
             state.input = {
               heightInputMode: item.heightInputMode || "CLEARANCE_PLUS_SIGN",
               mountingHeightInches: item.mountingHeightInches,
@@ -2254,11 +2413,13 @@
               signHeightInches: item.signHeightInches,
               plaqueHeightInches: item.plaqueHeightInches || 0,
               topRecessInches: item.topRecessInches || 0,
+              elevationDirection: itemElevDir,
               dropInputMode: "DIRECT_DROP",
               roadDropInches: item.roadDropInches,
               lateralOffsetFeet: 6,
               slopeRatioHorizontal: 6,
-              baseEmbedmentInches: item.baseEmbedmentInches,
+              mountType: itemMountType,
+              baseEmbedmentInches: loadedBase,
               baseDepthLocked: isStd8,
               signShape: item.signShape || "DIAMOND_WARNING"
             };
@@ -2285,7 +2446,9 @@
               mountingHeightInches: item.mountingHeightInches,
               signHeightInches: item.signHeightInches,
               plaqueHeightInches: item.plaqueHeightInches || 0,
+              elevationDirection: itemElevDir,
               roadDropInches: item.roadDropInches,
+              mountType: itemMountType,
               baseEmbedmentInches: item.baseEmbedmentInches
             });
             shareText(buildSummaryText(item.label, tmpInput, calculate(tmpInput, state.prefs.includeOddStockLengths), item.notes));
@@ -2324,11 +2487,15 @@
         const container = document.getElementById("mutcdPresetsList");
         container.textContent = "";
         MUTCD_PRESETS.forEach(p => {
+          const pElevDir = p.elevationDirection || "BELOW_ROAD";
+          const pMountType = p.mountType || "ANCHOR_BASE";
           const preview = calculate(Object.assign(defaultInput(), {
             mountingHeightInches: p.mountingHeightInches,
             signHeightInches: p.signHeightInches,
             plaqueHeightInches: p.plaqueHeightInches,
+            elevationDirection: pElevDir,
             roadDropInches: p.defaultDropInches,
+            mountType: pMountType,
             signShape: p.signShape
           }), state.prefs.includeOddStockLengths);
 
@@ -2353,7 +2520,9 @@
           title.textContent = p.title;
           const sub = document.createElement("div");
           sub.style.cssText = "font-size: 12px; color: var(--on-surface-variant); margin-top: 2px;";
-          sub.textContent = p.subtitle + " • " + p.defaultDropInches + "\" drop + 8\" base";
+          const elevLabel = pElevDir === "ABOVE_ROAD" ? p.defaultDropInches + "\" rise" : p.defaultDropInches + "\" drop";
+          const mountLabel = pMountType === "FLUSH_MOUNT" ? "flush 0\"" : "8\" base";
+          sub.textContent = p.subtitle + " • " + elevLabel + " • " + mountLabel;
           left.append(topRow, title, sub);
 
           const arrow = svgEl("svg", { width: 20, height: 20, viewBox: "0 0 24 24", fill: "currentColor", style: "color: var(--primary); flex-shrink: 0;" });
@@ -2365,7 +2534,9 @@
               mountingHeightInches: p.mountingHeightInches,
               signHeightInches: p.signHeightInches,
               plaqueHeightInches: p.plaqueHeightInches,
+              elevationDirection: pElevDir,
               roadDropInches: p.defaultDropInches,
+              mountType: pMountType,
               signShape: p.signShape
             });
             state.activeSpecLabel = p.title;
@@ -2474,6 +2645,18 @@
         renderInputs();
       });
 
+      document.getElementById("segBelowRoad").addEventListener("click", () => {
+        if (state.input.elevationDirection === "BELOW_ROAD") return;
+        state.input.elevationDirection = "BELOW_ROAD";
+        renderAll();
+      });
+
+      document.getElementById("segAboveRoad").addEventListener("click", () => {
+        if (state.input.elevationDirection === "ABOVE_ROAD") return;
+        state.input.elevationDirection = "ABOVE_ROAD";
+        renderAll();
+      });
+
       document.getElementById("segDirectDrop").addEventListener("click", () => {
         if (state.input.dropInputMode === "DIRECT_DROP") return;
         state.input.roadDropInches = clamp((state.input.lateralOffsetFeet / Math.max(1, state.input.slopeRatioHorizontal)) * 12, 0, 144);
@@ -2483,6 +2666,18 @@
 
       document.getElementById("segSlopeDrop").addEventListener("click", () => {
         state.input.dropInputMode = "SLOPE_GRADE";
+        renderAll();
+      });
+
+      document.getElementById("segAnchorBase").addEventListener("click", () => {
+        if (state.input.mountType === "ANCHOR_BASE") return;
+        state.input.mountType = "ANCHOR_BASE";
+        renderAll();
+      });
+
+      document.getElementById("segFlushMount").addEventListener("click", () => {
+        if (state.input.mountType === "FLUSH_MOUNT") return;
+        state.input.mountType = "FLUSH_MOUNT";
         renderAll();
       });
 
@@ -2530,7 +2725,9 @@
           signHeightInches: state.input.signHeightInches,
           plaqueHeightInches: state.input.plaqueHeightInches,
           topRecessInches: state.input.topRecessInches,
-          roadDropInches: res.effectiveRoadDropInches,
+          elevationDirection: state.input.elevationDirection,
+          roadDropInches: res.effectiveElevationOffsetInches,
+          mountType: state.input.mountType,
           baseEmbedmentInches: res.baseEmbedmentInches,
           exactTotalInches: res.exactTotalInches,
           recommendedStockFeet: res.recommendedStockFeet,

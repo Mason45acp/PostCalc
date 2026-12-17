@@ -37,15 +37,22 @@
     <string name="label_plaque_height">Supplemental Plaque</string>
     <string name="label_top_recess">Top Post Inset</string>
 
-    <string name="section_drop_title">Road-to-Base Elevation Drop</string>
-    <string name="mode_direct_drop">Direct Drop</string>
+    <string name="section_drop_title">Road-to-Surface Elevation</string>
+    <string name="mode_below_road">Below Road (Drop)</string>
+    <string name="mode_above_road">Above Road (Rise)</string>
+    <string name="mode_direct_drop">Direct</string>
     <string name="mode_slope_helper">Offset &amp; Slope</string>
-    <string name="label_road_drop">Vertical Drop from Road Edge to Base</string>
+    <string name="label_road_drop">Vertical Drop Below Road Edge</string>
+    <string name="label_road_rise">Vertical Rise Above Road Edge</string>
     <string name="label_lateral_offset">Lateral Distance from Road Edge</string>
-    <string name="label_shoulder_slope">Shoulder / Ditch Slope</string>
+    <string name="label_shoulder_slope">Shoulder / Bank Slope</string>
 
-    <string name="section_base_title">Base Embedment Depth</string>
+    <string name="section_base_title">Base &amp; Mount Type</string>
+    <string name="mode_anchor_base">Anchor Base (8\")</string>
+    <string name="mode_flush_mount">Flush Mount (0\")</string>
     <string name="label_base_embedment_standard">Standard 8 in. into anchor base sleeve</string>
+    <string name="label_flush_mount_title">Flush Mount — Level with Surface</string>
+    <string name="label_flush_mount_desc">No below-surface base embedment (0 in.). Post starts flush at the raised or dropped surface.</string>
     <string name="label_base_locked">Locked to 8\" Standard</string>
     <string name="label_base_unlocked">Custom Depth Unlocked</string>
     <string name="action_reset_base_8in">Reset 8\"</string>
@@ -72,8 +79,8 @@
     <string name="standards_formula_title">Post Length Formula</string>
     <string name="standards_formula_body">Total Post Length = Height Above Road + Road-to-Base Drop + 8\" Base Embedment.\nAlways round up to the next available stock post length carried on your truck.</string>
     <string name="standards_settings_title">Field Preferences</string>
-    <string name="setting_odd_lengths_title">Include Odd-Foot Stock Posts</string>
-    <string name="setting_odd_lengths_subtitle">Add 7\', 9\', 11\', 13\', and 15\' posts alongside standard 8\'–16\' stock</string>
+    <string name="setting_odd_lengths_title">Include Additional Stock Posts</string>
+    <string name="setting_odd_lengths_subtitle">Add 7\', 8\', 13\', and 15\' posts alongside standard 9\', 10\', 11\', 12\', 14\', and 16\' stock</string>
     <string name="setting_unit_title">Primary Input Format</string>
     <string name="setting_theme_title">Display Theme</string>
 

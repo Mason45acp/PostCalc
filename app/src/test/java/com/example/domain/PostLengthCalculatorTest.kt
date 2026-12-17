@@ -57,13 +57,17 @@ class PostLengthCalculatorTest {
         val result = PostLengthCalculator.calculate(input)
 
         assertEquals(24.0, result.effectiveRoadDropInches, 0.001)
-        // 60 + 30 + 24 + 8 = 122 inches -> needs 12 ft (even stock) or 11 ft (odd stock)
+        // 60 + 30 + 24 + 8 = 122 inches -> recommends 11 ft (132") with 10" trim in standard stock
         assertEquals(122.0, result.exactTotalInches, 0.001)
-        assertEquals(12, result.recommendedStockFeet)
+        assertEquals(listOf(9, 10, 11, 12, 14, 16), result.stockOptions.map { it.lengthFeet })
+        assertEquals(11, result.recommendedStockFeet)
+        assertEquals(10.0, result.trimExcessInches ?: -1.0, 0.001)
 
-        val oddResult = PostLengthCalculator.calculate(input.copy(includeOddStockLengths = true))
-        assertEquals(11, oddResult.recommendedStockFeet)
-        assertEquals(10.0, oddResult.trimExcessInches ?: -1.0, 0.001)
+        // Check 13' available when additional stock sizes are enabled (e.g. 150" -> 14' standard vs 13' extended)
+        val longInput = input.copy(mountingHeightInches = 84.0, signHeightInches = 36.0)
+        // 84 + 36 + 24 + 8 = 152 inches -> 14' default, 13' extended
+        assertEquals(14, PostLengthCalculator.calculate(longInput).recommendedStockFeet)
+        assertEquals(13, PostLengthCalculator.calculate(longInput.copy(includeOddStockLengths = true)).recommendedStockFeet)
     }
 
     @Test
@@ -81,6 +85,75 @@ class PostLengthCalculatorTest {
         assertEquals(212.0, result.exactTotalInches, 0.001)
         assertTrue(result.exceedsMaxStock)
         assertNull(result.recommendedStockFeet)
+    }
+
+    @Test
+    fun `raised surface above road with 8in anchor base subtracts rise and adds base`() {
+        val input = PostCalculationInput(
+            heightInputMode = HeightInputMode.CLEARANCE_PLUS_SIGN,
+            mountingHeightInches = 84.0, // 7' 0" above road
+            signHeightInches = 30.0,     // 2' 6" sign -> 114" above road
+            elevationDirection = ElevationDirection.ABOVE_ROAD,
+            roadDropInches = 18.0,       // Base surface is 18" higher than road
+            mountType = MountType.ANCHOR_BASE,
+            baseEmbedmentInches = 8.0    // Still 8" into anchor base
+        )
+        val result = PostLengthCalculator.calculate(input)
+
+        // Post above raised surface = 114 - 18 = 96"; + 8" base = 104" total -> recommends 9' (108") with 4" trim
+        assertEquals(18.0, result.effectiveElevationOffsetInches, 0.001)
+        assertEquals(-18.0, result.effectiveRoadDropInches, 0.001)
+        assertEquals(96.0, result.postLengthAboveMountSurfaceInches, 0.001)
+        assertEquals(66.0, result.clearanceAboveMountSurfaceInches, 0.001)
+        assertEquals(8.0, result.baseEmbedmentInches, 0.001)
+        assertEquals(104.0, result.exactTotalInches, 0.001)
+        assertEquals(9, result.recommendedStockFeet)
+        assertEquals(4.0, result.trimExcessInches ?: -1.0, 0.001)
+    }
+
+    @Test
+    fun `raised surface with flush mount removes 8in base for 0in embedment`() {
+        val input = PostCalculationInput(
+            heightInputMode = HeightInputMode.CLEARANCE_PLUS_SIGN,
+            mountingHeightInches = 84.0,
+            signHeightInches = 30.0,     // 114" above road
+            elevationDirection = ElevationDirection.ABOVE_ROAD,
+            roadDropInches = 18.0,       // 18" above road
+            mountType = MountType.FLUSH_MOUNT,
+            baseEmbedmentInches = 8.0    // Ignored when flush mounted
+        )
+        val result = PostLengthCalculator.calculate(input)
+
+        // 114 - 18 + 0 = 96" (8' 0") -> recommends 9' (108") in standard stock (12" trim), or exact 8' in extended stock
+        assertEquals(0.0, result.baseEmbedmentInches, 0.001)
+        assertEquals(96.0, result.exactTotalInches, 0.001)
+        assertEquals(9, result.recommendedStockFeet)
+        assertEquals(12.0, result.trimExcessInches ?: -1.0, 0.001)
+
+        val extended = PostLengthCalculator.calculate(input.copy(includeOddStockLengths = true))
+        assertEquals(8, extended.recommendedStockFeet)
+        assertEquals(0.0, extended.trimExcessInches ?: -1.0, 0.001)
+    }
+
+    @Test
+    fun `dropped surface with flush mount adds drop and removes base depth`() {
+        val input = PostCalculationInput(
+            heightInputMode = HeightInputMode.CLEARANCE_PLUS_SIGN,
+            mountingHeightInches = 84.0,
+            signHeightInches = 30.0,     // 114" above road
+            elevationDirection = ElevationDirection.BELOW_ROAD,
+            roadDropInches = 12.0,       // 12" below road
+            mountType = MountType.FLUSH_MOUNT,
+            baseEmbedmentInches = 8.0    // Ignored when flush mounted
+        )
+        val result = PostLengthCalculator.calculate(input)
+
+        // 114 + 12 + 0 = 126" (10' 6") -> recommends 11' (132") with 6" trim
+        assertEquals(0.0, result.baseEmbedmentInches, 0.001)
+        assertEquals(126.0, result.postLengthAboveMountSurfaceInches, 0.001)
+        assertEquals(126.0, result.exactTotalInches, 0.001)
+        assertEquals(11, result.recommendedStockFeet)
+        assertEquals(6.0, result.trimExcessInches ?: -1.0, 0.001)
     }
 
     @Test

@@ -217,13 +217,23 @@ private fun SavedCalculationCard(
             Spacer(modifier = Modifier.height(10.dp))
 
             // Dimension summary pills
+            val elevPart = if (item.elevationDirectionName == com.example.domain.ElevationDirection.ABOVE_ROAD.name) {
+                "Rise ${PostLengthCalculator.formatInches(item.roadDropInches)}"
+            } else {
+                "Drop ${PostLengthCalculator.formatInches(item.roadDropInches)}"
+            }
+            val mountPart = if (item.mountTypeName == com.example.domain.MountType.FLUSH_MOUNT.name) {
+                "Flush 0\""
+            } else {
+                "Base ${PostLengthCalculator.formatInches(item.baseEmbedmentInches)}"
+            }
             Surface(
                 shape = MaterialTheme.shapes.small,
                 color = colorScheme.surfaceContainerHigh,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
-                    text = "Clear ${PostLengthCalculator.formatFeetInches(item.mountingHeightInches)} • Sign ${PostLengthCalculator.formatInches(item.signHeightInches + item.plaqueHeightInches)} • Drop ${PostLengthCalculator.formatInches(item.roadDropInches)} • Base ${PostLengthCalculator.formatInches(item.baseEmbedmentInches)}",
+                    text = "Clear ${PostLengthCalculator.formatFeetInches(item.mountingHeightInches)} • Sign ${PostLengthCalculator.formatInches(item.signHeightInches + item.plaqueHeightInches)} • $elevPart • $mountPart",
                     style = MaterialTheme.typography.labelSmall,
                     color = colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)

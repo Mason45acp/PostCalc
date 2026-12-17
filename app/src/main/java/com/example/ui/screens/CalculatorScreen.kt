@@ -167,6 +167,7 @@ private fun CalculatorInputStack(
         input = uiState.input,
         result = uiState.result,
         unitStyle = uiState.preferences.unitInputStyle,
+        onElevationDirectionChange = viewModel::setElevationDirection,
         onDropModeChange = viewModel::setDropInputMode,
         onRoadDropChange = viewModel::updateRoadDropInches,
         onLateralOffsetChange = viewModel::updateLateralOffsetFeet,
@@ -176,6 +177,7 @@ private fun CalculatorInputStack(
     BaseEmbedmentCard(
         input = uiState.input,
         result = uiState.result,
+        onMountTypeChange = viewModel::setMountType,
         onToggleLock = viewModel::toggleBaseDepthLock,
         onBaseDepthChange = viewModel::updateBaseEmbedmentInches,
         onResetToEightInches = viewModel::resetBaseToEightInches
