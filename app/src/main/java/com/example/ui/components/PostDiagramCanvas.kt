@@ -1,0 +1,704 @@
+package com.example.ui.components
+
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.R
+import com.example.domain.HeightInputMode
+import com.example.domain.PostCalculationInput
+import com.example.domain.PostCalculationResult
+import com.example.domain.PostLengthCalculator
+import com.example.domain.SignShape
+import com.example.ui.theme.JetBrainsMonoFamily
+import com.example.ui.theme.LocalDiagramColors
+import kotlin.math.max
+
+@Composable
+fun PostElevationDiagramCard(
+    input: PostCalculationInput,
+    result: PostCalculationResult,
+    modifier: Modifier = Modifier
+) {
+    val diagramColors = LocalDiagramColors.current
+    val textMeasurer = rememberTextMeasurer()
+    val diagramCd = stringResource(R.string.cd_diagram)
+
+    // Animate proportions smoothly when user adjusts values
+    val animMounting by animateFloatAsState(
+        targetValue = result.effectiveMountingHeightInches.toFloat().coerceAtLeast(0f),
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "mounting_anim"
+    )
+    val animSign by animateFloatAsState(
+        targetValue = if (input.heightInputMode == HeightInputMode.CLEARANCE_PLUS_SIGN) {
+            result.effectiveSignAssemblyInches.toFloat().coerceAtLeast(0f)
+        } else {
+            result.effectiveSignAssemblyInches.toFloat().coerceAtLeast(18f)
+        },
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "sign_anim"
+    )
+    val animDrop by animateFloatAsState(
+        targetValue = result.effectiveRoadDropInches.toFloat().coerceAtLeast(0f),
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "drop_anim"
+    )
+    val animBase by animateFloatAsState(
+        targetValue = result.baseEmbedmentInches.toFloat().coerceAtLeast(0f),
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "base_anim"
+    )
+
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag("elevation_diagram_card"),
+        shape = MaterialTheme.shapes.large,
+        color = diagramColors.canvasBackground,
+        tonalElevation = 1.dp,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            // Compact Blueprint Header + Legend
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "ELEVATION CROSS-SECTION",
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.sp
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    LegendDot(color = diagramColors.clearanceAccent, label = "Above")
+                    LegendDot(color = diagramColors.dropAccent, label = "Drop")
+                    LegendDot(color = diagramColors.baseAccent, label = "Base")
+                }
+            }
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(268.dp)
+                    .padding(horizontal = 8.dp)
+                    .padding(bottom = 10.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .semantics { contentDescription = diagramCd }
+            ) {
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    val w = size.width
+                    val h = size.height
+
+                    // Subtle drafting grid
+                    val gridStep = 22.dp.toPx()
+                    var gx = gridStep
+                    while (gx < w) {
+                        drawLine(
+                            color = diagramColors.gridLine,
+                            start = Offset(gx, 0f),
+                            end = Offset(gx, h),
+                            strokeWidth = 1f
+                        )
+                        gx += gridStep
+                    }
+                    var gy = gridStep
+                    while (gy < h) {
+                        drawLine(
+                            color = diagramColors.gridLine,
+                            start = Offset(0f, gy),
+                            end = Offset(w, gy),
+                            strokeWidth = 1f
+                        )
+                        gy += gridStep
+                    }
+
+                    // Compute visual heights so every segment remains readable even at extremes
+                    val topMargin = 20.dp.toPx()
+                    val bottomMargin = 22.dp.toPx()
+                    val usableH = (h - topMargin - bottomMargin).coerceAtLeast(100f)
+
+                    val signWeight = if (animSign > 0.5f) max(animSign, 24f) else 0f
+                    val mountWeight = if (input.heightInputMode == HeightInputMode.CLEARANCE_PLUS_SIGN) {
+                        max(animMounting, 24f)
+                    } else {
+                        max(result.effectiveAboveRoadInches.toFloat() - signWeight, 24f)
+                    }
+                    // Give road drop & 8" base minimum legible visual height while still scaling proportionally
+                    val dropWeight = if (animDrop > 0.2f) max(animDrop * 1.15f, 18f) else 0f
+                    val baseWeight = if (animBase > 0.2f) max(animBase * 2.1f, 22f) else 0f
+
+                    val totalWeight = (signWeight + mountWeight + dropWeight + baseWeight).coerceAtLeast(60f)
+                    val pxPerUnit = usableH / totalWeight
+
+                    val signPx = signWeight * pxPerUnit
+                    val mountPx = mountWeight * pxPerUnit
+                    val dropPx = dropWeight * pxPerUnit
+                    val basePx = baseWeight * pxPerUnit
+
+                    val postTopY = topMargin
+                    val signBottomY = postTopY + signPx
+                    val roadY = signBottomY + mountPx
+                    val groundAtPostY = roadY + dropPx
+                    val baseBottomY = groundAtPostY + basePx
+
+                    // Key X coordinates
+                    val roadEdgeX = w * 0.27f
+                    val postX = w * 0.48f
+                    val dimLineX = w * 0.67f
+                    val postWidth = 10.dp.toPx()
+
+                    // 1. Sloping Earth / Shoulder Embankment polygon
+                    val soilPath = Path().apply {
+                        moveTo(0f, roadY + 14.dp.toPx())
+                        lineTo(roadEdgeX, roadY + 2.dp.toPx())
+                        lineTo(postX - 18.dp.toPx(), groundAtPostY)
+                        lineTo(w, groundAtPostY)
+                        lineTo(w, h)
+                        lineTo(0f, h)
+                        close()
+                    }
+                    drawPath(path = soilPath, color = diagramColors.soilTop)
+
+                    // Deep earth band below base collar
+                    drawRect(
+                        color = diagramColors.soilDeep,
+                        topLeft = Offset(0f, groundAtPostY + 12.dp.toPx()),
+                        size = Size(w, (h - (groundAtPostY + 12.dp.toPx())).coerceAtLeast(0f))
+                    )
+
+                    // Ground surface line along slope & flat shoulder
+                    val groundEdgePath = Path().apply {
+                        moveTo(roadEdgeX, roadY + 2.dp.toPx())
+                        lineTo(postX - 18.dp.toPx(), groundAtPostY)
+                        lineTo(w, groundAtPostY)
+                    }
+                    drawPath(
+                        path = groundEdgePath,
+                        color = diagramColors.soilEdgeStroke,
+                        style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
+                    )
+
+                    // 2. Road Pavement Slab on the Left
+                    val roadThickness = 15.dp.toPx()
+                    drawRoundRect(
+                        color = diagramColors.roadAsphalt,
+                        topLeft = Offset(-6.dp.toPx(), roadY),
+                        size = Size(roadEdgeX + 6.dp.toPx(), roadThickness),
+                        cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx())
+                    )
+                    // Center yellow road stripe
+                    drawLine(
+                        color = diagramColors.roadStripe,
+                        start = Offset(8.dp.toPx(), roadY + roadThickness * 0.45f),
+                        end = Offset(roadEdgeX - 16.dp.toPx(), roadY + roadThickness * 0.45f),
+                        strokeWidth = 2.5.dp.toPx(),
+                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 10f))
+                    )
+
+                    // 3. Dashed Road Elevation Datum Line (0" reference)
+                    drawLine(
+                        color = diagramColors.roadDatumLine,
+                        start = Offset(roadEdgeX, roadY),
+                        end = Offset(dimLineX + 6.dp.toPx(), roadY),
+                        strokeWidth = 1.4.dp.toPx(),
+                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f))
+                    )
+                    drawPillLabel(
+                        textMeasurer = textMeasurer,
+                        text = "ROAD 0\"",
+                        centerLeft = Offset(6.dp.toPx(), roadY - 12.dp.toPx()),
+                        bgColor = diagramColors.labelChipBg,
+                        borderColor = diagramColors.roadDatumLine.copy(alpha = 0.45f),
+                        textColor = diagramColors.labelTextSecondary
+                    )
+
+                    // 4. Anchor Base Sleeve (8" Embedment Zone)
+                    if (basePx > 4f) {
+                        val sleeveW = 24.dp.toPx()
+                        val sleeveLeft = postX - sleeveW / 2f
+                        drawRoundRect(
+                            color = diagramColors.baseSleeveFill,
+                            topLeft = Offset(sleeveLeft, groundAtPostY),
+                            size = Size(sleeveW, basePx),
+                            cornerRadius = CornerRadius(3.dp.toPx(), 3.dp.toPx())
+                        )
+                        // Diagonal hatch marks inside base sleeve
+                        val hatchStep = 7.dp.toPx()
+                        var hy = groundAtPostY + 5.dp.toPx()
+                        while (hy < baseBottomY - 2.dp.toPx()) {
+                            drawLine(
+                                color = diagramColors.baseSleeveStroke.copy(alpha = 0.45f),
+                                start = Offset(sleeveLeft + 2f, hy),
+                                end = Offset(sleeveLeft + sleeveW - 2f, (hy - 5.dp.toPx()).coerceAtLeast(groundAtPostY)),
+                                strokeWidth = 1.2.dp.toPx()
+                            )
+                            hy += hatchStep
+                        }
+                        drawRoundRect(
+                            color = diagramColors.baseSleeveStroke,
+                            topLeft = Offset(sleeveLeft, groundAtPostY),
+                            size = Size(sleeveW, basePx),
+                            cornerRadius = CornerRadius(3.dp.toPx(), 3.dp.toPx()),
+                            style = Stroke(width = 1.8.dp.toPx())
+                        )
+                        // Surface collar flange
+                        drawLine(
+                            color = diagramColors.baseSleeveStroke,
+                            start = Offset(sleeveLeft - 5.dp.toPx(), groundAtPostY),
+                            end = Offset(sleeveLeft + sleeveW + 5.dp.toPx(), groundAtPostY),
+                            strokeWidth = 3.dp.toPx(),
+                            cap = StrokeCap.Round
+                        )
+                    }
+
+                    // 5. Galvanized Perforated Steel Post (runs from baseBottomY to postTopY)
+                    val postLeft = postX - postWidth / 2f
+                    drawRect(
+                        color = diagramColors.postSteel,
+                        topLeft = Offset(postLeft, postTopY),
+                        size = Size(postWidth, (baseBottomY - postTopY).coerceAtLeast(4f))
+                    )
+                    drawRect(
+                        color = diagramColors.postEdge,
+                        topLeft = Offset(postLeft, postTopY),
+                        size = Size(postWidth, (baseBottomY - postTopY).coerceAtLeast(4f)),
+                        style = Stroke(width = 1.4.dp.toPx())
+                    )
+                    // Signature punch holes along perforated steel tube
+                    val holeStep = 9.dp.toPx()
+                    var holeY = postTopY + 6.dp.toPx()
+                    while (holeY < baseBottomY - 4.dp.toPx()) {
+                        drawCircle(
+                            color = diagramColors.postHole,
+                            radius = 1.5.dp.toPx(),
+                            center = Offset(postX, holeY)
+                        )
+                        holeY += holeStep
+                    }
+
+                    // 6. Road Sign Panel on top of post
+                    if (signPx > 8f) {
+                        val plaqueRatio = if (input.plaqueHeightInches > 0.0 && result.effectiveSignAssemblyInches > 0.0) {
+                            (input.plaqueHeightInches / result.effectiveSignAssemblyInches).toFloat().coerceIn(0.15f, 0.4f)
+                        } else 0f
+                        val mainSignH = signPx * (1f - plaqueRatio)
+                        val mainSignCenterY = postTopY + mainSignH / 2f
+
+                        drawSignSilhouette(
+                            shape = input.signShape,
+                            center = Offset(postX, mainSignCenterY),
+                            heightPx = mainSignH.coerceIn(24.dp.toPx(), 68.dp.toPx()),
+                            colors = diagramColors
+                        )
+
+                        // Optional supplemental plaque below main sign
+                        if (plaqueRatio > 0f) {
+                            val plaqueH = (signPx * plaqueRatio).coerceAtLeast(10.dp.toPx())
+                            val plaqueW = 36.dp.toPx()
+                            val plaqueTop = postTopY + mainSignH + 2.dp.toPx()
+                            drawRoundRect(
+                                color = if (input.signShape == SignShape.OCTAGON_STOP) {
+                                    diagramColors.signStopRed
+                                } else {
+                                    diagramColors.signWarningAmber
+                                },
+                                topLeft = Offset(postX - plaqueW / 2f, plaqueTop),
+                                size = Size(plaqueW, (plaqueH - 2.dp.toPx()).coerceAtLeast(8.dp.toPx())),
+                                cornerRadius = CornerRadius(2.dp.toPx(), 2.dp.toPx())
+                            )
+                            drawRoundRect(
+                                color = Color.White,
+                                topLeft = Offset(postX - plaqueW / 2f + 1.5.dp.toPx(), plaqueTop + 1.5.dp.toPx()),
+                                size = Size(
+                                    plaqueW - 3.dp.toPx(),
+                                    (plaqueH - 5.dp.toPx()).coerceAtLeast(4.dp.toPx())
+                                ),
+                                cornerRadius = CornerRadius(1.5.dp.toPx(), 1.5.dp.toPx()),
+                                style = Stroke(width = 1.dp.toPx())
+                            )
+                        }
+                    }
+
+                    // 7. Right-Side Architectural Dimension Lines & Labels
+                    val labelX = dimLineX + 8.dp.toPx()
+
+                    if (input.heightInputMode == HeightInputMode.CLEARANCE_PLUS_SIGN) {
+                        // Sign assembly dimension
+                        if (result.effectiveSignAssemblyInches > 0.0) {
+                            drawDimensionSpan(
+                                x = dimLineX,
+                                yStart = postTopY,
+                                yEnd = signBottomY,
+                                color = diagramColors.labelTextSecondary
+                            )
+                            drawPillLabel(
+                                textMeasurer = textMeasurer,
+                                text = "Sign ${PostLengthCalculator.formatInches(result.effectiveSignAssemblyInches)}",
+                                centerLeft = Offset(labelX, (postTopY + signBottomY) / 2f),
+                                bgColor = diagramColors.labelChipBg,
+                                borderColor = diagramColors.labelTextSecondary.copy(alpha = 0.4f),
+                                textColor = diagramColors.labelTextPrimary
+                            )
+                        }
+
+                        // Mounting clearance dimension (Road to bottom of sign)
+                        drawDimensionSpan(
+                            x = dimLineX,
+                            yStart = signBottomY,
+                            yEnd = roadY,
+                            color = diagramColors.clearanceAccent
+                        )
+                        drawPillLabel(
+                            textMeasurer = textMeasurer,
+                            text = "Clear ${PostLengthCalculator.formatFeetInches(result.effectiveMountingHeightInches)}",
+                            centerLeft = Offset(labelX, (signBottomY + roadY) / 2f),
+                            bgColor = diagramColors.labelChipBg,
+                            borderColor = diagramColors.clearanceAccent.copy(alpha = 0.65f),
+                            textColor = diagramColors.clearanceAccent
+                        )
+                    } else {
+                        // Single Total Above Road dimension
+                        drawDimensionSpan(
+                            x = dimLineX,
+                            yStart = postTopY,
+                            yEnd = roadY,
+                            color = diagramColors.clearanceAccent
+                        )
+                        drawPillLabel(
+                            textMeasurer = textMeasurer,
+                            text = "Above ${PostLengthCalculator.formatFeetInches(result.effectiveAboveRoadInches)}",
+                            centerLeft = Offset(labelX, (postTopY + roadY) / 2f),
+                            bgColor = diagramColors.labelChipBg,
+                            borderColor = diagramColors.clearanceAccent.copy(alpha = 0.65f),
+                            textColor = diagramColors.clearanceAccent
+                        )
+                    }
+
+                    // Road-to-Base Drop dimension
+                    if (dropPx > 4f) {
+                        drawDimensionSpan(
+                            x = dimLineX,
+                            yStart = roadY,
+                            yEnd = groundAtPostY,
+                            color = diagramColors.dropAccent
+                        )
+                        drawPillLabel(
+                            textMeasurer = textMeasurer,
+                            text = "Drop ${PostLengthCalculator.formatInches(result.effectiveRoadDropInches)}",
+                            centerLeft = Offset(labelX, (roadY + groundAtPostY) / 2f),
+                            bgColor = diagramColors.labelChipBg,
+                            borderColor = diagramColors.dropAccent.copy(alpha = 0.7f),
+                            textColor = diagramColors.dropAccent
+                        )
+                    } else {
+                        drawPillLabel(
+                            textMeasurer = textMeasurer,
+                            text = "Drop 0\" (Level)",
+                            centerLeft = Offset(labelX, roadY - 2.dp.toPx()),
+                            bgColor = diagramColors.labelChipBg,
+                            borderColor = diagramColors.dropAccent.copy(alpha = 0.5f),
+                            textColor = diagramColors.dropAccent
+                        )
+                    }
+
+                    // Base Embedment (8") dimension
+                    if (basePx > 4f) {
+                        drawDimensionSpan(
+                            x = dimLineX,
+                            yStart = groundAtPostY,
+                            yEnd = baseBottomY,
+                            color = diagramColors.baseAccent
+                        )
+                        drawPillLabel(
+                            textMeasurer = textMeasurer,
+                            text = "Base ${PostLengthCalculator.formatInches(result.baseEmbedmentInches)}",
+                            centerLeft = Offset(labelX, (groundAtPostY + baseBottomY) / 2f),
+                            bgColor = diagramColors.labelChipBg,
+                            borderColor = diagramColors.baseAccent.copy(alpha = 0.75f),
+                            textColor = diagramColors.baseAccent
+                        )
+                    }
+
+                    // 8. Left-Side Total Exact Length Bracket (top of post to bottom of 8" base)
+                    val totalBracketX = w * 0.14f
+                    drawLine(
+                        color = diagramColors.clearanceAccent.copy(alpha = 0.5f),
+                        start = Offset(totalBracketX, postTopY),
+                        end = Offset(postX - postWidth, postTopY),
+                        strokeWidth = 1.dp.toPx(),
+                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f))
+                    )
+                    drawLine(
+                        color = diagramColors.baseAccent.copy(alpha = 0.5f),
+                        start = Offset(totalBracketX, baseBottomY),
+                        end = Offset(postX - 14.dp.toPx(), baseBottomY),
+                        strokeWidth = 1.dp.toPx(),
+                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f))
+                    )
+                    drawDimensionSpan(
+                        x = totalBracketX,
+                        yStart = postTopY,
+                        yEnd = baseBottomY,
+                        color = diagramColors.labelTextPrimary.copy(alpha = 0.75f)
+                    )
+                    drawPillLabel(
+                        textMeasurer = textMeasurer,
+                        text = PostLengthCalculator.formatFeetInches(result.exactTotalInches),
+                        centerLeft = Offset(6.dp.toPx(), postTopY + (roadY - postTopY) * 0.32f),
+                        bgColor = diagramColors.labelChipBg,
+                        borderColor = diagramColors.labelTextPrimary.copy(alpha = 0.5f),
+                        textColor = diagramColors.labelTextPrimary
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LegendDot(color: Color, label: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            modifier = Modifier
+                .size(8.dp)
+                .clip(CircleShape)
+                .background(color)
+        )
+        Spacer(modifier = Modifier.width(4.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+private fun DrawScope.drawDimensionSpan(
+    x: Float,
+    yStart: Float,
+    yEnd: Float,
+    color: Color
+) {
+    val tick = 4.dp.toPx()
+    val strokeW = 1.6.dp.toPx()
+    drawLine(
+        color = color,
+        start = Offset(x, yStart + 2f),
+        end = Offset(x, yEnd - 2f),
+        strokeWidth = strokeW,
+        cap = StrokeCap.Round
+    )
+    drawLine(
+        color = color,
+        start = Offset(x - tick, yStart + 2f),
+        end = Offset(x + tick, yStart + 2f),
+        strokeWidth = strokeW,
+        cap = StrokeCap.Round
+    )
+    drawLine(
+        color = color,
+        start = Offset(x - tick, yEnd - 2f),
+        end = Offset(x + tick, yEnd - 2f),
+        strokeWidth = strokeW,
+        cap = StrokeCap.Round
+    )
+}
+
+private fun DrawScope.drawPillLabel(
+    textMeasurer: TextMeasurer,
+    text: String,
+    centerLeft: Offset,
+    bgColor: Color,
+    borderColor: Color,
+    textColor: Color
+) {
+    val style = TextStyle(
+        fontFamily = JetBrainsMonoFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 10.sp,
+        color = textColor
+    )
+    val measured = textMeasurer.measure(text = text, style = style)
+    val padH = 5.dp.toPx()
+    val padV = 2.5.dp.toPx()
+    val pillW = measured.size.width + padH * 2
+    val pillH = measured.size.height + padV * 2
+
+    val clampedX = centerLeft.x.coerceIn(2f, (size.width - pillW - 2f).coerceAtLeast(2f))
+    val clampedY = (centerLeft.y - pillH / 2f).coerceIn(2f, (size.height - pillH - 2f).coerceAtLeast(2f))
+
+    drawRoundRect(
+        color = bgColor,
+        topLeft = Offset(clampedX, clampedY),
+        size = Size(pillW, pillH),
+        cornerRadius = CornerRadius(5.dp.toPx(), 5.dp.toPx())
+    )
+    drawRoundRect(
+        color = borderColor,
+        topLeft = Offset(clampedX, clampedY),
+        size = Size(pillW, pillH),
+        cornerRadius = CornerRadius(5.dp.toPx(), 5.dp.toPx()),
+        style = Stroke(width = 1.dp.toPx())
+    )
+    drawText(
+        textLayoutResult = measured,
+        topLeft = Offset(clampedX + padH, clampedY + padV)
+    )
+}
+
+private fun DrawScope.drawSignSilhouette(
+    shape: SignShape,
+    center: Offset,
+    heightPx: Float,
+    colors: com.example.ui.theme.DiagramColors
+) {
+    val r = heightPx / 2f
+    when (shape) {
+        SignShape.OCTAGON_STOP -> {
+            val cut = r * 0.42f
+            val path = Path().apply {
+                moveTo(center.x - cut, center.y - r)
+                lineTo(center.x + cut, center.y - r)
+                lineTo(center.x + r, center.y - cut)
+                lineTo(center.x + r, center.y + cut)
+                lineTo(center.x + cut, center.y + r)
+                lineTo(center.x - cut, center.y + r)
+                lineTo(center.x - r, center.y + cut)
+                lineTo(center.x - r, center.y - cut)
+                close()
+            }
+            drawPath(path, color = colors.signStopRed)
+            drawPath(path, color = Color.White, style = Stroke(width = 2.dp.toPx()))
+        }
+
+        SignShape.DIAMOND_WARNING -> {
+            val path = Path().apply {
+                moveTo(center.x, center.y - r)
+                lineTo(center.x + r, center.y)
+                lineTo(center.x, center.y + r)
+                lineTo(center.x - r, center.y)
+                close()
+            }
+            drawPath(path, color = colors.signWarningAmber)
+            drawPath(path, color = colors.signBorderDark, style = Stroke(width = 2.dp.toPx()))
+        }
+
+        SignShape.RECTANGLE_REGULATORY -> {
+            val w = heightPx * 0.78f
+            val topLeft = Offset(center.x - w / 2f, center.y - r)
+            drawRoundRect(
+                color = colors.signRegulatoryBg,
+                topLeft = topLeft,
+                size = Size(w, heightPx),
+                cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx())
+            )
+            drawRoundRect(
+                color = colors.signBorderDark,
+                topLeft = topLeft,
+                size = Size(w, heightPx),
+                cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx()),
+                style = Stroke(width = 2.dp.toPx())
+            )
+            // Stylized speed-limit horizontal bars
+            drawLine(
+                color = colors.signBorderDark.copy(alpha = 0.65f),
+                start = Offset(center.x - w * 0.28f, center.y - r * 0.35f),
+                end = Offset(center.x + w * 0.28f, center.y - r * 0.35f),
+                strokeWidth = 2.dp.toPx(),
+                cap = StrokeCap.Round
+            )
+            drawLine(
+                color = colors.signBorderDark,
+                start = Offset(center.x - w * 0.22f, center.y + r * 0.2f),
+                end = Offset(center.x + w * 0.22f, center.y + r * 0.2f),
+                strokeWidth = 3.5.dp.toPx(),
+                cap = StrokeCap.Round
+            )
+        }
+
+        SignShape.PENTAGON_SCHOOL -> {
+            val path = Path().apply {
+                moveTo(center.x, center.y - r)
+                lineTo(center.x + r * 0.92f, center.y - r * 0.15f)
+                lineTo(center.x + r * 0.72f, center.y + r)
+                lineTo(center.x - r * 0.72f, center.y + r)
+                lineTo(center.x - r * 0.92f, center.y - r * 0.15f)
+                close()
+            }
+            drawPath(path, color = colors.signSchoolYellowGreen)
+            drawPath(path, color = colors.signBorderDark, style = Stroke(width = 2.dp.toPx()))
+        }
+
+        SignShape.GUIDE_STREET -> {
+            val w = heightPx * 1.35f
+            val h = heightPx * 0.68f
+            val topLeft = Offset(center.x - w / 2f, center.y - h / 2f)
+            drawRoundRect(
+                color = colors.signGuideGreen,
+                topLeft = topLeft,
+                size = Size(w, h),
+                cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx())
+            )
+            drawRoundRect(
+                color = Color.White,
+                topLeft = topLeft,
+                size = Size(w, h),
+                cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx()),
+                style = Stroke(width = 1.8.dp.toPx())
+            )
+        }
+    }
+}

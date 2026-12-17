@@ -1,0 +1,2589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="PostCalc" />
+  <meta name="theme-color" content="#0B6E4F" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0E1416" media="(prefers-color-scheme: dark)" />
+  <title>PostCalc — Road Sign Post Calculator</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230F6E56'/%3E%3Crect x='58' y='44' width='12' height='66' rx='2' fill='%23F1F5F9'/%3E%3Crect x='46' y='100' width='36' height='12' rx='4' fill='%237CC4FA'/%3E%3Cpolygon points='64,14 102,52 64,90 26,52' fill='%23FBBF24' stroke='%230F172A' stroke-width='4'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%230F6E56'/%3E%3Crect x='82' y='62' width='16' height='92' rx='3' fill='%23F1F5F9'/%3E%3Crect x='66' y='140' width='48' height='16' rx='5' fill='%237CC4FA'/%3E%3Cpolygon points='90,22 142,74 90,126 38,74' fill='%23FBBF24' stroke='%230F172A' stroke-width='5'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --primary: #0B6E4F;
+      --on-primary: #FFFFFF;
+      --primary-container: #CFF6E5;
+      --on-primary-container: #002116;
+      --secondary: #B45309;
+      --secondary-container: #FEF0D1;
+      --on-secondary-container: #341800;
+      --tertiary: #1D5B8C;
+      --tertiary-container: #D4E9FF;
+      --on-tertiary-container: #001E36;
+      --bg: #F3F5F3;
+      --surface: #FFFFFF;
+      --surface-variant: #E6ECE8;
+      --surface-high: #EDF2EE;
+      --on-surface: #131B18;
+      --on-surface-variant: #475750;
+      --outline: #BCC7C1;
+      --outline-variant: #D9E1DC;
+      --error: #BA1A1A;
+      --error-container: #FFDAD6;
+      --on-error-container: #410002;
+
+      /* Diagram palette */
+      --diag-bg: #F8FAF8;
+      --diag-grid: #E3EAE5;
+      --diag-road: #333D42;
+      --diag-stripe: #F59E0B;
+      --diag-datum: #64748B;
+      --diag-soil-top: #D6C7B2;
+      --diag-soil-deep: #C2B096;
+      --diag-soil-edge: #7D6B54;
+      --diag-base-fill: #D4E9FF;
+      --diag-base-stroke: #1D5B8C;
+      --diag-post: #E2E8F0;
+      --diag-post-edge: #475569;
+      --diag-post-hole: #64748B;
+      --diag-clear: #0B6E4F;
+      --diag-drop: #D97706;
+      --diag-chip-bg: rgba(255, 255, 255, 0.94);
+      --diag-text: #0F172A;
+      --diag-text-sub: #475569;
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --font-display: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    [data-theme="dark"] {
+      --primary: #56DBA7;
+      --on-primary: #003826;
+      --primary-container: #085139;
+      --on-primary-container: #CFF6E5;
+      --secondary: #FBBF24;
+      --secondary-container: #5C3400;
+      --on-secondary-container: #FFE0A3;
+      --tertiary: #7CC4FA;
+      --tertiary-container: #0F446B;
+      --on-tertiary-container: #D4E9FF;
+      --bg: #0E1416;
+      --surface: #151E22;
+      --surface-variant: #212D32;
+      --surface-high: #1D282D;
+      --on-surface: #EAF1EE;
+      --on-surface-variant: #A7B8B1;
+      --outline: #44545A;
+      --outline-variant: #29363C;
+      --error: #FFB4AB;
+      --error-container: #93000A;
+      --on-error-container: #FFDAD6;
+
+      --diag-bg: #11191D;
+      --diag-grid: #1E2B31;
+      --diag-road: #28343B;
+      --diag-stripe: #FBBF24;
+      --diag-datum: #94A3B8;
+      --diag-soil-top: #3B3228;
+      --diag-soil-deep: #2B241C;
+      --diag-soil-edge: #8C7A64;
+      --diag-base-fill: #133857;
+      --diag-base-stroke: #7CC4FA;
+      --diag-post: #CBD5E1;
+      --diag-post-edge: #64748B;
+      --diag-post-hole: #334155;
+      --diag-clear: #56DBA7;
+      --diag-drop: #FBBF24;
+      --diag-chip-bg: rgba(24, 35, 41, 0.92);
+      --diag-text: #F1F5F9;
+      --diag-text-sub: #94A3B8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100%;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: calc(10px + var(--safe-top)) 16px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .app-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .offline-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: 4px 9px;
+      border-radius: 99px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .icon-btn {
+      min-width: 48px;
+      min-height: 48px;
+      border: none;
+      background: transparent;
+      color: var(--on-surface);
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .icon-btn:hover { background: var(--surface-variant); }
+    .icon-btn:active { transform: scale(0.95); }
+
+    .shell {
+      display: flex;
+      flex: 1;
+      width: 100%;
+    }
+
+    .nav-rail {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      width: 86px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--outline-variant);
+      padding: 16px 8px;
+      position: sticky;
+      top: 69px;
+      height: calc(100dvh - 69px);
+    }
+
+    .main-content {
+      flex: 1;
+      width: 100%;
+      padding: 12px 16px calc(92px + var(--safe-bottom));
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 25;
+      background: var(--surface);
+      border-top: 1px solid var(--outline-variant);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 8px calc(8px + var(--safe-bottom));
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 52px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 600;
+      position: relative;
+    }
+
+    .nav-btn .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 56px;
+      height: 30px;
+      border-radius: 99px;
+      transition: background 0.18s ease;
+      position: relative;
+    }
+
+    .nav-btn.active { color: var(--on-surface); }
+    .nav-btn.active .nav-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: -3px;
+      right: 6px;
+      background: var(--error);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 99px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .calc-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    .calc-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .centered-col {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .nav-rail { display: flex; }
+      .bottom-nav { display: none; }
+      .main-content { padding: 16px 20px 32px; }
+    }
+
+    @media (min-width: 900px) {
+      .calc-layout {
+        grid-template-columns: 46% 1fr;
+        max-width: none;
+        align-items: start;
+        gap: 20px;
+      }
+      .calc-sticky-pane {
+        position: sticky;
+        top: 84px;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--primary-container) 82%, var(--surface)), var(--surface) 78%);
+      border: 1.5px solid color-mix(in srgb, var(--primary) 45%, transparent);
+    }
+
+    .hero-card.over-max {
+      background: linear-gradient(135deg, var(--error-container), var(--surface) 78%);
+      border-color: var(--error);
+    }
+
+    .hero-eyebrow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      color: var(--on-primary-container);
+    }
+
+    .hero-card.over-max .hero-eyebrow { color: var(--error); }
+
+    .spec-tag {
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      border: 1px solid var(--outline-variant);
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--on-surface-variant);
+      max-width: 170px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .hero-main-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .hero-stock {
+      font-family: var(--font-display);
+      font-size: 34px;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.6px;
+      margin: 0;
+    }
+
+    .hero-card.over-max .hero-stock { color: var(--error); }
+
+    .hero-sub {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--on-surface-variant);
+    }
+
+    .exact-pill {
+      background: var(--surface);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .exact-pill-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+    }
+
+    .exact-pill-val {
+      font-family: var(--font-mono);
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.25;
+    }
+
+    .exact-pill-in {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--on-surface-variant);
+    }
+
+    .bar-track {
+      display: flex;
+      gap: 2px;
+      height: 10px;
+      border-radius: 99px;
+      overflow: hidden;
+      background: var(--surface-variant);
+      margin-top: 14px;
+    }
+
+    .bar-seg { height: 100%; transition: flex-grow 0.25s ease; }
+
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .metric-label { font-size: 12px; color: var(--on-surface-variant); }
+    .metric-val { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+
+    .section-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin: 14px 0 6px;
+    }
+
+    .stock-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .stock-strip::-webkit-scrollbar { display: none; }
+
+    .stock-chip {
+      flex-shrink: 0;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface);
+      padding: 7px 12px;
+      text-align: center;
+      min-width: 58px;
+    }
+
+    .stock-chip.recommended {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .stock-chip.short { opacity: 0.65; }
+    .stock-chip .ft { font-family: var(--font-mono); font-size: 15px; font-weight: 700; }
+    .stock-chip .delta { font-family: var(--font-mono); font-size: 10px; margin-top: 1px; }
+    .stock-chip.short .delta { color: var(--error); }
+
+    .advisory-box {
+      margin-top: 12px;
+      background: color-mix(in srgb, var(--secondary-container) 70%, transparent);
+      color: var(--on-secondary-container);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-primary, .btn-tonal, .btn-text {
+      min-height: 48px;
+      border-radius: var(--radius-md);
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      border: none;
+      padding: 0 16px;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .btn-primary:active, .btn-tonal:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      flex: 1;
+    }
+
+    .btn-tonal {
+      background: var(--surface);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+    }
+
+    .btn-text {
+      background: transparent;
+      color: var(--primary);
+      padding: 0 8px;
+      min-height: 40px;
+    }
+
+    .diagram-card {
+      background: var(--diag-bg);
+      padding: 10px 12px 12px;
+    }
+
+    .diagram-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      padding: 0 4px;
+    }
+
+    .diagram-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: var(--on-surface-variant);
+    }
+
+    .legend {
+      display: flex;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--on-surface-variant);
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .diagram-svg {
+      width: 100%;
+      height: 270px;
+      display: block;
+      border-radius: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .card-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .segmented {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      border: 1px solid var(--outline);
+      border-radius: 99px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .seg-btn {
+      min-height: 44px;
+      border: none;
+      border-right: 1px solid var(--outline);
+      background: transparent;
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+
+    .seg-btn:last-child { border-right: none; }
+    .seg-btn.active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 0 4px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .chip-wrap { flex-wrap: wrap; overflow-x: visible; }
+
+    .chip {
+      min-height: 40px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1px solid var(--outline);
+      background: var(--surface);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .chip.active {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+    }
+
+    .field-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--on-surface);
+      margin: 12px 0 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .stepper-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .step-btn {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      border: none;
+      background: var(--surface-variant);
+      color: var(--on-surface);
+      font-size: 22px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .step-btn:active { transform: scale(0.94); }
+
+    .input-box {
+      flex: 1;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .input-box label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      margin-bottom: 3px;
+    }
+
+    .num-input, .text-input {
+      width: 100%;
+      min-height: 46px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--outline);
+      background: var(--surface);
+      color: var(--on-surface);
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .text-input {
+      font-family: var(--font-body);
+      font-weight: 500;
+    }
+
+    .num-input:focus, .text-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 22%, transparent);
+    }
+
+    .range-slider {
+      width: 100%;
+      height: 36px;
+      margin-top: 6px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .range-slider.amber { accent-color: var(--diag-drop); }
+
+    .divider {
+      height: 1px;
+      background: var(--outline-variant);
+      margin: 14px 0;
+      border: none;
+    }
+
+    .base-banner {
+      background: color-mix(in srgb, var(--tertiary-container) 55%, transparent);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .base-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--on-surface-variant);
+      flex-wrap: wrap;
+    }
+
+    .mono-strong {
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+
+    .saved-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .saved-badge {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--radius-md);
+      padding: 6px 12px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .saved-badge.custom {
+      background: var(--error-container);
+      color: var(--on-error-container);
+    }
+
+    .saved-dims {
+      background: var(--surface-high);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--on-surface-variant);
+      margin-top: 10px;
+    }
+
+    .saved-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    .switch-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .switch {
+      position: relative;
+      width: 52px;
+      height: 30px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 99px;
+      background: var(--surface-variant);
+      border: 1.5px solid var(--outline);
+      transition: background 0.2s ease, border-color 0.2s ease;
+      cursor: pointer;
+    }
+
+    .switch-track::before {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      left: 3px;
+      top: 2.5px;
+      border-radius: 50%;
+      background: var(--on-surface-variant);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .switch input:checked + .switch-track {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .switch input:checked + .switch-track::before {
+      transform: translateX(22px);
+      background: var(--on-primary);
+    }
+
+    .preset-card {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      color: var(--on-surface);
+      font-family: var(--font-body);
+    }
+
+    .preset-card:hover { border-color: var(--primary); }
+
+    .preset-code {
+      display: inline-block;
+      background: var(--secondary-container);
+      color: var(--on-secondary-container);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .empty-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 24px;
+      background: var(--primary-container);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 6px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border-radius: 24px;
+      padding: 20px;
+      border: 1px solid var(--outline-variant);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 20px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(84px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: var(--on-surface);
+      color: var(--surface);
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (min-width: 640px) {
+      .toast { bottom: 24px; }
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <h1 class="app-title">PostCalc</h1>
+      <span class="offline-pill" title="Runs 100% locally with zero internet required">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-1.7 13.8-3.6-3.6 1.4-1.4 2.2 2.2 5.6-5.6 1.4 1.4-7 7z"/></svg>
+        Offline Ready
+      </span>
+    </div>
+    <button id="btnReset" class="icon-btn" type="button" aria-label="Reset calculator" title="Reset to standard defaults">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 5V2L8 6l4 4V7c3.3 0 6 2.7 6 6s-2.7 6-6 6-6-2.7-6-6H4c0 4.4 3.6 8 8 8s8-3.6 8-8-3.6-8-8-8z"/></svg>
+    </button>
+  </header>
+
+  <div class="shell">
+    <aside class="nav-rail" aria-label="Primary navigation">
+      <button class="nav-btn active" data-tab="calculator" type="button">
+        <span class="nav-pill">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-6 14h-2v-2h2v2zm0-4h-2v-2h2v2zm-4 4H7v-2h2v2zm0-4H7v-2h2v2zm8 4h-2v-6h2v6zm0-8H7V7h10v2z"/></svg>
+        </span>
+        <span>Calculator</span>
+      </button>
+      <button class="nav-btn" data-tab="saved" type="button">
+        <span class="nav-pill">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>
+          <span class="nav-badge hidden" data-saved-badge>0</span>
+        </span>
+        <span>Field Log</span>
+      </button>
+      <button class="nav-btn" data-tab="standards" type="button">
+        <span class="nav-pill">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg>
+        </span>
+        <span>Standards</span>
+      </button>
+    </aside>
+
+    <main class="main-content">
+      <section id="tab-calculator">
+        <div class="calc-layout">
+          <div class="calc-col calc-sticky-pane">
+            <div id="heroCard" class="card hero-card">
+              <div class="hero-eyebrow">
+                <span id="heroEyebrowText">Recommended Stock Post</span>
+                <span id="activeSpecTag" class="spec-tag hidden"></span>
+              </div>
+
+              <div class="hero-main-row">
+                <div>
+                  <h2 id="recommendedPostText" class="hero-stock">12 FT POST</h2>
+                  <p id="trimSubtext" class="hero-sub">Trim 10" excess from 12' stock</p>
+                </div>
+                <div class="exact-pill">
+                  <div class="exact-pill-label">Exact Required</div>
+                  <div id="exactFeetInText" class="exact-pill-val">11' 2"</div>
+                  <div id="exactInchesText" class="exact-pill-in">134" total</div>
+                </div>
+              </div>
+
+              <div class="bar-track" aria-hidden="true">
+                <div id="barAbove" class="bar-seg" style="background: var(--diag-clear); flex-grow: 114;"></div>
+                <div id="barDrop" class="bar-seg" style="background: var(--diag-drop); flex-grow: 12;"></div>
+                <div id="barBase" class="bar-seg" style="background: var(--diag-base-stroke); flex-grow: 8;"></div>
+              </div>
+
+              <div class="metrics-row">
+                <div>
+                  <div class="metric-label">Above Road</div>
+                  <div id="metricAbove" class="metric-val" style="color: var(--diag-clear);">9' 6"</div>
+                </div>
+                <div>
+                  <div class="metric-label">Road Drop</div>
+                  <div id="metricDrop" class="metric-val" style="color: var(--diag-drop);">12"</div>
+                </div>
+                <div>
+                  <div class="metric-label">Into Base</div>
+                  <div id="metricBase" class="metric-val" style="color: var(--diag-base-stroke);">8"</div>
+                </div>
+              </div>
+
+              <div class="section-eyebrow">Truck Stock Comparison</div>
+              <div id="stockStrip" class="stock-strip"></div>
+
+              <div id="advisoryBox" class="advisory-box hidden"></div>
+
+              <div class="action-row">
+                <button id="btnOpenSave" class="btn-primary" type="button">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 11v6.97l-5-2.14-5 2.14V5h6V3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V11h-2zm4-4h-2v2h-2V7h-2V5h2V3h2v2h2v2z"/></svg>
+                  Save
+                </button>
+                <button id="btnShareCurrent" class="btn-tonal" type="button">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>
+                  Share
+                </button>
+              </div>
+            </div>
+
+            <div class="card diagram-card">
+              <div class="diagram-header">
+                <span class="diagram-title">ELEVATION CROSS-SECTION</span>
+                <div class="legend">
+                  <span><i class="dot" style="background: var(--diag-clear);"></i>Above</span>
+                  <span><i class="dot" style="background: var(--diag-drop);"></i>Drop</span>
+                  <span><i class="dot" style="background: var(--diag-base-stroke);"></i>Base</span>
+                </div>
+              </div>
+              <svg id="diagramSvg" class="diagram-svg" viewBox="0 0 360 270" role="img" aria-label="Interactive elevation cross-section diagram showing road level, shoulder drop, 8-inch base embedment, steel post, and road sign"></svg>
+            </div>
+          </div>
+
+          <div class="calc-col">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title-wrap">
+                  <span class="card-icon" style="background: color-mix(in srgb, var(--diag-clear) 16%, transparent); color: var(--diag-clear);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13 6.99h3L12 3 8 6.99h3v10.02H8L12 21l4-3.99h-3z"/></svg>
+                  </span>
+                  <h3 class="card-title">Sign Height Above Road</h3>
+                </div>
+                <span id="badgeAboveRoad" class="card-badge" style="background: color-mix(in srgb, var(--diag-clear) 14%, transparent); color: var(--diag-clear);">9' 6"</span>
+              </div>
+
+              <div class="segmented" role="group" aria-label="Height input mode">
+                <button id="segClearance" class="seg-btn active" type="button">Clearance + Sign</button>
+                <button id="segTotalHeight" class="seg-btn" type="button">Total Height</button>
+              </div>
+
+              <div id="clearanceModePanel">
+                <div class="field-label">Mounting Height (Road to Bottom of Sign)</div>
+                <div id="clearancePresets" class="chip-row"></div>
+                <div id="mountingInputContainer"></div>
+                <input id="mountingSlider" class="range-slider" type="range" min="24" max="120" step="1" value="84" aria-label="Mounting height slider" />
+
+                <hr class="divider" />
+
+                <div class="field-label">
+                  <span>Sign Panel Height</span>
+                  <span id="signHeightReadout" class="mono-strong" style="color: var(--primary);">30"</span>
+                </div>
+                <div id="signHeightPresets" class="chip-row"></div>
+                <div class="stepper-row">
+                  <button class="step-btn" id="signMinus" type="button" aria-label="Decrease sign height">−</button>
+                  <div class="input-box">
+                    <label for="signHeightInput">Sign Height (in)</label>
+                    <input id="signHeightInput" class="num-input" type="number" inputmode="decimal" min="0" max="96" step="1" value="30" />
+                  </div>
+                  <button class="step-btn" id="signPlus" type="button" aria-label="Increase sign height">+</button>
+                </div>
+
+                <button id="btnToggleAdvanced" class="btn-text" type="button" style="margin-top: 6px;">
+                  + Add Supplemental Plaque or Top Inset
+                </button>
+
+                <div id="advancedSignPanel" class="hidden" style="margin-top: 6px;">
+                  <div class="stepper-row">
+                    <button class="step-btn" id="plaqueMinus" type="button" aria-label="Decrease plaque height">−</button>
+                    <div class="input-box">
+                      <label for="plaqueInput">Supplemental Plaque (in)</label>
+                      <input id="plaqueInput" class="num-input" type="number" inputmode="decimal" min="0" max="48" step="1" value="0" />
+                    </div>
+                    <button class="step-btn" id="plaquePlus" type="button" aria-label="Increase plaque height">+</button>
+                  </div>
+                  <div class="stepper-row" style="margin-top: 10px;">
+                    <button class="step-btn" id="recessMinus" type="button" aria-label="Decrease top inset">−</button>
+                    <div class="input-box">
+                      <label for="recessInput">Top Post Inset (in below sign top)</label>
+                      <input id="recessInput" class="num-input" type="number" inputmode="decimal" min="0" max="24" step="0.5" value="0" />
+                    </div>
+                    <button class="step-btn" id="recessPlus" type="button" aria-label="Increase top inset">+</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="totalHeightModePanel" class="hidden">
+                <div class="field-label">Total Height (Road to Top of Post)</div>
+                <div id="totalHeightPresets" class="chip-row"></div>
+                <div id="totalHeightInputContainer"></div>
+                <input id="totalHeightSlider" class="range-slider" type="range" min="48" max="168" step="1" value="114" aria-label="Total height above road slider" />
+              </div>
+
+              <hr class="divider" />
+              <div class="field-label" style="margin-top: 0;">Sign Panel Type</div>
+              <div id="signShapeChips" class="chip-row chip-wrap"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title-wrap">
+                  <span class="card-icon" style="background: color-mix(in srgb, var(--diag-drop) 16%, transparent); color: var(--diag-drop);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="m14 6-3.75 5 2.85 3.8-1.6 1.2C9.81 13.75 7 10 7 10l-6 8h22L14 6z"/></svg>
+                  </span>
+                  <h3 class="card-title">Road-to-Base Elevation Drop</h3>
+                </div>
+                <span id="badgeRoadDrop" class="card-badge" style="background: color-mix(in srgb, var(--diag-drop) 14%, transparent); color: var(--diag-drop);">12" drop</span>
+              </div>
+
+              <div class="segmented" role="group" aria-label="Drop input mode">
+                <button id="segDirectDrop" class="seg-btn active" type="button">Direct Drop</button>
+                <button id="segSlopeDrop" class="seg-btn" type="button">Offset &amp; Slope</button>
+              </div>
+
+              <div id="directDropPanel">
+                <div class="field-label">Vertical Drop from Road Edge to Base</div>
+                <div id="dropPresets" class="chip-row"></div>
+                <div id="dropInputContainer"></div>
+                <input id="dropSlider" class="range-slider amber" type="range" min="0" max="60" step="1" value="12" aria-label="Road drop slider" />
+              </div>
+
+              <div id="slopeDropPanel" class="hidden">
+                <div class="field-label">Lateral Distance from Road Edge (ft)</div>
+                <div class="stepper-row">
+                  <button class="step-btn" id="offsetMinus" type="button" aria-label="Decrease lateral offset">−</button>
+                  <div class="input-box">
+                    <label for="offsetInput">Offset from Pavement Edge (ft)</label>
+                    <input id="offsetInput" class="num-input" type="number" inputmode="decimal" min="0" max="40" step="0.5" value="6" />
+                  </div>
+                  <button class="step-btn" id="offsetPlus" type="button" aria-label="Increase lateral offset">+</button>
+                </div>
+
+                <div class="field-label">Shoulder / Ditch Slope</div>
+                <div id="slopePresets" class="chip-row"></div>
+
+                <div class="advisory-box" style="justify-content: space-between;">
+                  <span>Calculated Vertical Drop</span>
+                  <span id="slopeComputedDrop" class="mono-strong">1' 0" (12")</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title-wrap">
+                  <span class="card-icon" style="background: color-mix(in srgb, var(--diag-base-stroke) 16%, transparent); color: var(--diag-base-stroke);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 12h3L12 3 2 12h3v3H3v2h2v3h2v-3h4v3h2v-3h4v3h2v-3h2v-2h-2v-3zm-12 3v-4.81l4-3.6V15H7zm6 0V6.59l4 3.6V15h-4z"/></svg>
+                  </span>
+                  <h3 class="card-title">Base Embedment Depth</h3>
+                </div>
+                <span id="badgeBaseDepth" class="card-badge" style="background: color-mix(in srgb, var(--diag-base-stroke) 14%, transparent); color: var(--diag-base-stroke);">8" in base</span>
+              </div>
+
+              <div class="base-banner">
+                <div>
+                  <div id="baseLockTitle" style="font-size: 13px; font-weight: 700; color: var(--on-tertiary-container);">Locked to 8" Standard</div>
+                  <div style="font-size: 12px; color: var(--on-surface-variant);">Standard 8 in. into anchor base sleeve</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 4px;">
+                  <button id="btnResetBase8" class="btn-text hidden" type="button">Reset 8"</button>
+                  <button id="btnToggleBaseLock" class="icon-btn" type="button" aria-label="Toggle 8-inch base lock" style="color: var(--diag-base-stroke);"></button>
+                </div>
+              </div>
+
+              <div id="customBasePanel" class="hidden" style="margin-top: 10px;">
+                <div class="stepper-row">
+                  <button class="step-btn" id="baseMinus" type="button" aria-label="Decrease base depth">−</button>
+                  <div class="input-box">
+                    <label for="baseInput">Custom Base Embedment (in)</label>
+                    <input id="baseInput" class="num-input" type="number" inputmode="decimal" min="0" max="48" step="0.5" value="8" />
+                  </div>
+                  <button class="step-btn" id="basePlus" type="button" aria-label="Increase base depth">+</button>
+                </div>
+              </div>
+
+              <div class="base-summary">
+                <span>Road Edge → Bottom of Base Sleeve</span>
+                <span id="belowRoadFormula" class="mono-strong" style="color: var(--diag-base-stroke);">12" + 8" = 20"</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-saved" class="hidden">
+        <div class="centered-col">
+          <div id="savedSearchWrap" class="hidden">
+            <input id="savedSearchInput" class="text-input" type="search" placeholder="Filter by intersection or note..." aria-label="Search saved field log" />
+            <div id="savedCountLabel" style="font-size: 12px; font-weight: 600; color: var(--on-surface-variant); margin: 8px 4px 0;"></div>
+          </div>
+          <div id="savedListContainer" style="display: flex; flex-direction: column; gap: 12px;"></div>
+        </div>
+      </section>
+
+      <section id="tab-standards" class="hidden">
+        <div class="centered-col">
+          <div class="card" style="background: color-mix(in srgb, var(--primary-container) 65%, var(--surface)); border-color: color-mix(in srgb, var(--primary) 35%, transparent);">
+            <h3 style="margin: 0 0 8px; font-size: 16px; color: var(--on-primary-container);">Post Length Formula</h3>
+            <div style="background: var(--surface); border-radius: 10px; padding: 10px 12px; font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: var(--primary);">
+              Post = Height Above Road + Road Drop + 8" Base
+            </div>
+            <p style="margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: var(--on-primary-container); opacity: 0.9;">
+              Total Post Length = Height Above Road + Road-to-Base Drop + 8" Base Embedment. Always round up to the next available stock post length carried on your truck.
+            </p>
+          </div>
+
+          <div class="card">
+            <h3 style="margin: 0 0 14px; font-size: 16px;">Field Preferences</h3>
+
+            <div class="switch-row">
+              <div>
+                <div style="font-size: 14px; font-weight: 600;">Include Odd-Foot Stock Posts</div>
+                <div style="font-size: 12px; color: var(--on-surface-variant);">Add 7', 9', 11', 13', and 15' posts alongside standard 8'–16' stock</div>
+              </div>
+              <label class="switch">
+                <input id="prefOddLengths" type="checkbox" />
+                <span class="switch-track"></span>
+              </label>
+            </div>
+
+            <hr class="divider" />
+
+            <div class="field-label" style="margin-top: 0;">Primary Input Format</div>
+            <div class="segmented" role="group" aria-label="Unit input format">
+              <button id="unitFeetIn" class="seg-btn active" type="button">Feet &amp; Inches</button>
+              <button id="unitInchesOnly" class="seg-btn" type="button">Total Inches</button>
+            </div>
+
+            <hr class="divider" />
+
+            <div class="field-label" style="margin-top: 0;">Display Theme</div>
+            <div class="segmented" role="group" aria-label="Display theme">
+              <button id="themeSystem" class="seg-btn active" type="button">System</button>
+              <button id="themeLight" class="seg-btn" type="button">Daylight</button>
+              <button id="themeDark" class="seg-btn" type="button">Night Crew</button>
+            </div>
+          </div>
+
+          <div>
+            <h3 style="margin: 4px 0 2px; font-family: var(--font-display); font-size: 19px;">MUTCD Field Presets</h3>
+            <p style="margin: 0 0 10px; font-size: 12px; color: var(--on-surface-variant);">Tap any standard installation to pre-fill the calculator.</p>
+            <div id="mutcdPresetsList" style="display: flex; flex-direction: column; gap: 12px;"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <button class="nav-btn active" data-tab="calculator" type="button">
+      <span class="nav-pill">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-6 14h-2v-2h2v2zm0-4h-2v-2h2v2zm-4 4H7v-2h2v2zm0-4H7v-2h2v2zm8 4h-2v-6h2v6zm0-8H7V7h10v2z"/></svg>
+      </span>
+      <span>Calculator</span>
+    </button>
+    <button class="nav-btn" data-tab="saved" type="button">
+      <span class="nav-pill">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>
+        <span class="nav-badge hidden" data-saved-badge>0</span>
+      </span>
+      <span>Field Log</span>
+    </button>
+    <button class="nav-btn" data-tab="standards" type="button">
+      <span class="nav-pill">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg>
+      </span>
+      <span>Standards</span>
+    </button>
+  </nav>
+
+  <div id="saveModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="saveModalTitle">
+    <div class="modal">
+      <h3 id="saveModalTitle">Save Field Calculation</h3>
+      <div id="saveModalSummary" class="mono-strong" style="font-size: 13px; color: var(--primary);"></div>
+      <div class="input-box">
+        <label for="saveLocationInput">Location / Road Intersection</label>
+        <input id="saveLocationInput" class="text-input" type="text" placeholder="e.g. Main St &amp; 4th Ave — NB Stop" />
+      </div>
+      <div class="input-box">
+        <label for="saveNotesInput">Crew Notes (Optional)</label>
+        <textarea id="saveNotesInput" class="text-input" rows="2" placeholder="e.g. 2&quot; square tube, steep ditch shoulder" style="resize: vertical;"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button id="btnCancelSave" class="btn-text" type="button">Cancel</button>
+        <button id="btnConfirmSave" class="btn-primary" type="button" style="flex: 0 0 auto; padding: 0 22px;">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_SAVED_KEY = "postcalc_saved_v1";
+      const STORAGE_PREFS_KEY = "postcalc_prefs_v1";
+      const STANDARD_BASE_IN = 8.0;
+      const EVEN_STOCK = [8, 10, 12, 14, 16];
+      const ALL_STOCK = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
+
+      const SIGN_SHAPES = [
+        { id: "DIAMOND_WARNING", label: "Warning" },
+        { id: "OCTAGON_STOP", label: "Stop" },
+        { id: "RECTANGLE_REGULATORY", label: "Regulatory" },
+        { id: "PENTAGON_SCHOOL", label: "School" },
+        { id: "GUIDE_STREET", label: "Guide" }
+      ];
+
+      const MUTCD_PRESETS = [
+        { id: "urban_stop", title: "Urban STOP Sign", subtitle: "7' 0\" clearance + 30\" octagon panel", code: "R1-1 • 30\"", signShape: "OCTAGON_STOP", mountingHeightInches: 84, signHeightInches: 30, plaqueHeightInches: 0, defaultDropInches: 6 },
+        { id: "rural_warning", title: "Rural Curve / Warning", subtitle: "5' 0\" clearance + 30\" diamond panel", code: "W1-1 • 30\"", signShape: "DIAMOND_WARNING", mountingHeightInches: 60, signHeightInches: 30, plaqueHeightInches: 0, defaultDropInches: 18 },
+        { id: "stop_all_way", title: "STOP + ALL WAY Plaque", subtitle: "7' 0\" clearance + 30\" sign + 6\" plaque", code: "R1-1 + R1-3P", signShape: "OCTAGON_STOP", mountingHeightInches: 84, signHeightInches: 30, plaqueHeightInches: 6, defaultDropInches: 8 },
+        { id: "speed_limit", title: "Speed Limit Regulatory", subtitle: "7' 0\" clearance + 30\" vertical rectangle", code: "R2-1 • 24\"×30\"", signShape: "RECTANGLE_REGULATORY", mountingHeightInches: 84, signHeightInches: 30, plaqueHeightInches: 0, defaultDropInches: 12 },
+        { id: "school_zone", title: "School Crossing Pentagon", subtitle: "7' 0\" clearance + 36\" pentagon + 12\" plaque", code: "S1-1 • 36\"", signShape: "PENTAGON_SCHOOL", mountingHeightInches: 84, signHeightInches: 36, plaqueHeightInches: 12, defaultDropInches: 10 },
+        { id: "rural_stop_36", title: "Highway Multi-Lane STOP", subtitle: "5' 0\" rural clearance + 36\" octagon on ditch slope", code: "R1-1 • 36\"", signShape: "OCTAGON_STOP", mountingHeightInches: 60, signHeightInches: 36, plaqueHeightInches: 0, defaultDropInches: 24 }
+      ];
+
+      function defaultInput() {
+        return {
+          heightInputMode: "CLEARANCE_PLUS_SIGN",
+          mountingHeightInches: 84,
+          totalHeightAboveRoadInches: 114,
+          signHeightInches: 30,
+          plaqueHeightInches: 0,
+          topRecessInches: 0,
+          dropInputMode: "DIRECT_DROP",
+          roadDropInches: 12,
+          lateralOffsetFeet: 6,
+          slopeRatioHorizontal: 6,
+          baseEmbedmentInches: STANDARD_BASE_IN,
+          baseDepthLocked: true,
+          signShape: "DIAMOND_WARNING"
+        };
+      }
+
+      function loadJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (_) {
+          return fallback;
+        }
+      }
+
+      function saveJson(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (_) {}
+      }
+
+      const state = {
+        input: defaultInput(),
+        prefs: Object.assign({
+          includeOddStockLengths: false,
+          unitInputStyle: "FEET_INCHES",
+          themeMode: "SYSTEM"
+        }, loadJson(STORAGE_PREFS_KEY, {})),
+        saved: loadJson(STORAGE_SAVED_KEY, []),
+        activeTab: "calculator",
+        activeSpecLabel: "",
+        showAdvanced: false,
+        searchQuery: ""
+      };
+
+      function clamp(val, min, max) {
+        return Math.min(Math.max(val, min), max);
+      }
+
+      function formatClean(v) {
+        const r = Math.round(v * 10) / 10;
+        return Math.abs(r - Math.round(r)) < 0.05 ? String(Math.round(r)) : r.toFixed(1);
+      }
+
+      function formatInches(v) {
+        return formatClean(v) + "\"";
+      }
+
+      function formatFeetInches(totalIn) {
+        const rounded = Math.round(totalIn * 10) / 10;
+        const ft = Math.floor(rounded / 12);
+        const rem = rounded - ft * 12;
+        if (rem >= 11.95) return (ft + 1) + "' 0\"";
+        return ft > 0 ? ft + "' " + formatClean(rem) + "\"" : formatClean(rem) + "\"";
+      }
+
+      function formatDelta(d) {
+        const a = Math.abs(d);
+        if (a < 0.05) return "Exact";
+        return (d > 0 ? "+" : "-") + formatClean(a) + "\"";
+      }
+
+      function splitFeetInches(totalIn) {
+        const safe = Math.max(0, totalIn);
+        const ft = Math.floor(safe / 12);
+        const rem = Math.round((safe - ft * 12) * 10) / 10;
+        return rem >= 12 ? [ft + 1, 0] : [ft, rem];
+      }
+
+      function calculate(input, includeOdd) {
+        const EPS = 1e-6;
+        const safeBase = clamp(input.baseEmbedmentInches, 0, 48);
+        const effectiveDrop = input.dropInputMode === "DIRECT_DROP"
+          ? clamp(input.roadDropInches, 0, 144)
+          : clamp((clamp(input.lateralOffsetFeet, 0, 40) / Math.max(1, input.slopeRatioHorizontal)) * 12, 0, 144);
+
+        let effMounting, effSign, effAbove;
+        if (input.heightInputMode === "CLEARANCE_PLUS_SIGN") {
+          effMounting = clamp(input.mountingHeightInches, 0, 180);
+          const rawSign = clamp(input.signHeightInches, 0, 96) + clamp(input.plaqueHeightInches, 0, 48);
+          const safeRecess = clamp(input.topRecessInches, 0, rawSign);
+          effSign = rawSign;
+          effAbove = Math.max(0, effMounting + rawSign - safeRecess);
+        } else {
+          effAbove = clamp(input.totalHeightAboveRoadInches, 0, 240);
+          effSign = clamp(input.signHeightInches, 0, effAbove);
+          effMounting = Math.max(0, effAbove - effSign);
+        }
+
+        const belowRoad = effectiveDrop + safeBase;
+        const exactTotal = effAbove + belowRoad;
+        const stockList = includeOdd ? ALL_STOCK : EVEN_STOCK;
+        const recommendedFeet = stockList.find(ft => ft * 12 + EPS >= exactTotal) || null;
+        const trimExcess = recommendedFeet !== null ? Math.max(0, recommendedFeet * 12 - exactTotal) : null;
+
+        const stockOptions = stockList.map(ft => {
+          const delta = ft * 12 - exactTotal;
+          let status = "OVERSIZED";
+          if (ft === recommendedFeet) status = "RECOMMENDED";
+          else if (delta < -EPS) status = "TOO_SHORT";
+          return { lengthFeet: ft, status, deltaInches: delta };
+        });
+
+        let mutcdHint = null;
+        if (input.heightInputMode === "CLEARANCE_PLUS_SIGN" && effMounting < 60) {
+          mutcdHint = "Mounting clearance is below 5' 0\" MUTCD rural minimum.";
+        } else if (input.heightInputMode === "CLEARANCE_PLUS_SIGN" && effMounting < 84) {
+          mutcdHint = "Meets 5' rural min; urban/pedestrian areas require 7' 0\".";
+        } else if (!input.baseDepthLocked && Math.abs(safeBase - STANDARD_BASE_IN) > 0.05) {
+          mutcdHint = "Using custom " + formatInches(safeBase) + " base depth (standard is 8\").";
+        } else if (recommendedFeet === null) {
+          mutcdHint = "Exceeds " + stockList[stockList.length - 1] + " ft standard stock — requires custom post or breakaway splice.";
+        }
+
+        return {
+          effectiveMountingHeightInches: effMounting,
+          effectiveSignAssemblyInches: effSign,
+          effectiveAboveRoadInches: effAbove,
+          effectiveRoadDropInches: effectiveDrop,
+          baseEmbedmentInches: safeBase,
+          belowRoadTotalInches: belowRoad,
+          exactTotalInches: exactTotal,
+          recommendedStockFeet: recommendedFeet,
+          trimExcessInches: trimExcess,
+          stockOptions,
+          exceedsMaxStock: recommendedFeet === null,
+          mutcdHint
+        };
+      }
+
+      const darkMedia = window.matchMedia("(prefers-color-scheme: dark)");
+      function applyTheme() {
+        const mode = state.prefs.themeMode;
+        const isDark = mode === "DARK" || (mode === "SYSTEM" && darkMedia.matches);
+        document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+      }
+      darkMedia.addEventListener("change", () => {
+        if (state.prefs.themeMode === "SYSTEM") applyTheme();
+      });
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      async function shareText(text) {
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: "Road Sign Post Specification", text });
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast("Post specification copied to clipboard");
+        } catch (_) {
+          window.prompt("Copy post specification:", text);
+        }
+      }
+
+      function buildSummaryText(label, input, res, notes) {
+        const title = label && label.trim() ? label.trim() : "Road Sign Post Spec";
+        const stockLine = res.recommendedStockFeet !== null
+          ? res.recommendedStockFeet + " ft Stock Post (" + (res.trimExcessInches < 0.05 ? "Exact fit" : "Trim " + formatInches(res.trimExcessInches)) + ")"
+          : "Custom / Splice Required (> 16 ft)";
+        const lines = [
+          "=== " + title + " ===",
+          "Recommended Post: " + stockLine,
+          "Exact Length Needed: " + formatFeetInches(res.exactTotalInches) + " (" + formatInches(res.exactTotalInches) + ")",
+          "---"
+        ];
+        if (input.heightInputMode === "CLEARANCE_PLUS_SIGN") {
+          lines.push("Mounting Clearance: " + formatFeetInches(res.effectiveMountingHeightInches));
+          lines.push("Sign Assembly Height: " + formatInches(res.effectiveSignAssemblyInches));
+        } else {
+          lines.push("Total Above Road: " + formatFeetInches(res.effectiveAboveRoadInches));
+        }
+        lines.push("Road-to-Base Drop: " + formatInches(res.effectiveRoadDropInches));
+        lines.push("Base Embedment Depth: " + formatInches(res.baseEmbedmentInches));
+        if (notes && notes.trim()) lines.push("Notes: " + notes.trim());
+        return lines.join("\n");
+      }
+
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      function svgEl(tag, attrs, text) {
+        const node = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          Object.keys(attrs).forEach(k => node.setAttribute(k, String(attrs[k])));
+        }
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+
+      function renderDiagram(input, res) {
+        const svg = document.getElementById("diagramSvg");
+        while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+        const w = 360, h = 270;
+        const topMargin = 20, bottomMargin = 22;
+        const usableH = h - topMargin - bottomMargin;
+
+        const rawSign = input.heightInputMode === "CLEARANCE_PLUS_SIGN"
+          ? res.effectiveSignAssemblyInches
+          : Math.max(res.effectiveSignAssemblyInches, 18);
+        const signW = rawSign > 0.5 ? Math.max(rawSign, 24) : 0;
+        const mountW = input.heightInputMode === "CLEARANCE_PLUS_SIGN"
+          ? Math.max(res.effectiveMountingHeightInches, 24)
+          : Math.max(res.effectiveAboveRoadInches - signW, 24);
+        const dropW = res.effectiveRoadDropInches > 0.2 ? Math.max(res.effectiveRoadDropInches * 1.15, 18) : 0;
+        const baseW = res.baseEmbedmentInches > 0.2 ? Math.max(res.baseEmbedmentInches * 2.1, 22) : 0;
+
+        const totalW = Math.max(60, signW + mountW + dropW + baseW);
+        const pxPer = usableH / totalW;
+
+        const signPx = signW * pxPer;
+        const mountPx = mountW * pxPer;
+        const dropPx = dropW * pxPer;
+        const basePx = baseW * pxPer;
+
+        const postTopY = topMargin;
+        const signBottomY = postTopY + signPx;
+        const roadY = signBottomY + mountPx;
+        const groundY = roadY + dropPx;
+        const baseBottomY = groundY + basePx;
+
+        const roadEdgeX = w * 0.27;
+        const postX = w * 0.48;
+        const dimX = w * 0.66;
+        const postWidth = 10;
+
+        for (let gx = 22; gx < w; gx += 22) {
+          svg.appendChild(svgEl("line", { x1: gx, y1: 0, x2: gx, y2: h, stroke: "var(--diag-grid)", "stroke-width": 1 }));
+        }
+        for (let gy = 22; gy < h; gy += 22) {
+          svg.appendChild(svgEl("line", { x1: 0, y1: gy, x2: w, y2: gy, stroke: "var(--diag-grid)", "stroke-width": 1 }));
+        }
+
+        const soilPts = [
+          [0, roadY + 14], [roadEdgeX, roadY + 2], [postX - 18, groundY], [w, groundY], [w, h], [0, h]
+        ].map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+        svg.appendChild(svgEl("polygon", { points: soilPts, fill: "var(--diag-soil-top)" }));
+
+        svg.appendChild(svgEl("rect", {
+          x: 0, y: groundY + 12, width: w, height: Math.max(0, h - (groundY + 12)), fill: "var(--diag-soil-deep)"
+        }));
+
+        svg.appendChild(svgEl("polyline", {
+          points: `${roadEdgeX},${roadY + 2} ${postX - 18},${groundY} ${w},${groundY}`,
+          fill: "none", stroke: "var(--diag-soil-edge)", "stroke-width": 2, "stroke-linecap": "round"
+        }));
+
+        svg.appendChild(svgEl("rect", {
+          x: -6, y: roadY, width: roadEdgeX + 6, height: 15, rx: 4, fill: "var(--diag-road)"
+        }));
+        svg.appendChild(svgEl("line", {
+          x1: 8, y1: roadY + 7, x2: roadEdgeX - 16, y2: roadY + 7,
+          stroke: "var(--diag-stripe)", "stroke-width": 2.5, "stroke-dasharray": "10 7"
+        }));
+
+        svg.appendChild(svgEl("line", {
+          x1: roadEdgeX, y1: roadY, x2: dimX + 6, y2: roadY,
+          stroke: "var(--diag-datum)", "stroke-width": 1.4, "stroke-dasharray": "6 5"
+        }));
+
+        if (basePx > 4) {
+          const sW = 24;
+          const sL = postX - sW / 2;
+          svg.appendChild(svgEl("rect", {
+            x: sL, y: groundY, width: sW, height: basePx, rx: 3,
+            fill: "var(--diag-base-fill)", stroke: "var(--diag-base-stroke)", "stroke-width": 1.8
+          }));
+          for (let hy = groundY + 6; hy < baseBottomY - 2; hy += 7) {
+            svg.appendChild(svgEl("line", {
+              x1: sL + 2, y1: hy, x2: sL + sW - 2, y2: Math.max(groundY, hy - 5),
+              stroke: "var(--diag-base-stroke)", "stroke-opacity": 0.45, "stroke-width": 1.2
+            }));
+          }
+          svg.appendChild(svgEl("line", {
+            x1: sL - 5, y1: groundY, x2: sL + sW + 5, y2: groundY,
+            stroke: "var(--diag-base-stroke)", "stroke-width": 3, "stroke-linecap": "round"
+          }));
+        }
+
+        svg.appendChild(svgEl("rect", {
+          x: postX - postWidth / 2, y: postTopY, width: postWidth,
+          height: Math.max(4, baseBottomY - postTopY),
+          fill: "var(--diag-post)", stroke: "var(--diag-post-edge)", "stroke-width": 1.4
+        }));
+        for (let holeY = postTopY + 6; holeY < baseBottomY - 4; holeY += 9) {
+          svg.appendChild(svgEl("circle", { cx: postX, cy: holeY, r: 1.5, fill: "var(--diag-post-hole)" }));
+        }
+
+        if (signPx > 8) {
+          const plaqueRatio = input.plaqueHeightInches > 0 && res.effectiveSignAssemblyInches > 0
+            ? clamp(input.plaqueHeightInches / res.effectiveSignAssemblyInches, 0.15, 0.4)
+            : 0;
+          const mainH = clamp(signPx * (1 - plaqueRatio), 24, 62);
+          const cy = postTopY + (signPx * (1 - plaqueRatio)) / 2;
+          const r = mainH / 2;
+
+          if (input.signShape === "OCTAGON_STOP") {
+            const c = r * 0.42;
+            const pts = [
+              [postX - c, cy - r], [postX + c, cy - r], [postX + r, cy - c], [postX + r, cy + c],
+              [postX + c, cy + r], [postX - c, cy + r], [postX - r, cy + c], [postX - r, cy - c]
+            ].map(p => p.join(",")).join(" ");
+            svg.appendChild(svgEl("polygon", { points: pts, fill: "#DC2626", stroke: "#FFFFFF", "stroke-width": 2 }));
+          } else if (input.signShape === "DIAMOND_WARNING") {
+            const pts = `${postX},${cy - r} ${postX + r},${cy} ${postX},${cy + r} ${postX - r},${cy}`;
+            svg.appendChild(svgEl("polygon", { points: pts, fill: "#F59E0B", stroke: "#1E293B", "stroke-width": 2 }));
+          } else if (input.signShape === "RECTANGLE_REGULATORY") {
+            const rw = mainH * 0.78;
+            svg.appendChild(svgEl("rect", {
+              x: postX - rw / 2, y: cy - r, width: rw, height: mainH, rx: 4,
+              fill: "#FFFFFF", stroke: "#1E293B", "stroke-width": 2
+            }));
+            svg.appendChild(svgEl("line", { x1: postX - rw * 0.28, y1: cy - r * 0.35, x2: postX + rw * 0.28, y2: cy - r * 0.35, stroke: "#334155", "stroke-width": 2, "stroke-linecap": "round" }));
+            svg.appendChild(svgEl("line", { x1: postX - rw * 0.22, y1: cy + r * 0.2, x2: postX + rw * 0.22, y2: cy + r * 0.2, stroke: "#0F172A", "stroke-width": 3.5, "stroke-linecap": "round" }));
+          } else if (input.signShape === "PENTAGON_SCHOOL") {
+            const pts = [
+              [postX, cy - r], [postX + r * 0.92, cy - r * 0.15], [postX + r * 0.72, cy + r],
+              [postX - r * 0.72, cy + r], [postX - r * 0.92, cy - r * 0.15]
+            ].map(p => p.join(",")).join(" ");
+            svg.appendChild(svgEl("polygon", { points: pts, fill: "#D4F728", stroke: "#1E293B", "stroke-width": 2 }));
+          } else {
+            const gw = mainH * 1.32, gh = mainH * 0.66;
+            svg.appendChild(svgEl("rect", {
+              x: postX - gw / 2, y: cy - gh / 2, width: gw, height: gh, rx: 4,
+              fill: "#0B6E4F", stroke: "#FFFFFF", "stroke-width": 1.8
+            }));
+          }
+
+          if (plaqueRatio > 0) {
+            const pH = Math.max(10, signPx * plaqueRatio - 2);
+            const pTop = postTopY + signPx * (1 - plaqueRatio) + 2;
+            const pCol = input.signShape === "OCTAGON_STOP" ? "#DC2626" : "#F59E0B";
+            svg.appendChild(svgEl("rect", {
+              x: postX - 18, y: pTop, width: 36, height: pH, rx: 2,
+              fill: pCol, stroke: "#FFFFFF", "stroke-width": 1.2
+            }));
+          }
+        }
+
+        function drawSpan(x, y1, y2, color) {
+          svg.appendChild(svgEl("line", { x1: x, y1: y1 + 2, x2: x, y2: y2 - 2, stroke: color, "stroke-width": 1.6, "stroke-linecap": "round" }));
+          svg.appendChild(svgEl("line", { x1: x - 4, y1: y1 + 2, x2: x + 4, y2: y1 + 2, stroke: color, "stroke-width": 1.6, "stroke-linecap": "round" }));
+          svg.appendChild(svgEl("line", { x1: x - 4, y1: y2 - 2, x2: x + 4, y2: y2 - 2, stroke: color, "stroke-width": 1.6, "stroke-linecap": "round" }));
+        }
+
+        function drawPill(x, yMid, text, strokeCol, textCol) {
+          const pillW = Math.max(46, text.length * 6.3 + 12);
+          const pillH = 18;
+          const cx = clamp(x, 3, w - pillW - 3);
+          const cy = clamp(yMid - pillH / 2, 3, h - pillH - 3);
+          svg.appendChild(svgEl("rect", {
+            x: cx, y: cy, width: pillW, height: pillH, rx: 5,
+            fill: "var(--diag-chip-bg)", stroke: strokeCol, "stroke-width": 1
+          }));
+          svg.appendChild(svgEl("text", {
+            x: cx + pillW / 2, y: cy + 12.5, "text-anchor": "middle",
+            fill: textCol, "font-family": "var(--font-mono)", "font-size": 10, "font-weight": 700
+          }, text));
+        }
+
+        drawPill(6, roadY - 12, "ROAD 0\"", "var(--diag-datum)", "var(--diag-text-sub)");
+
+        const labelX = dimX + 8;
+        if (input.heightInputMode === "CLEARANCE_PLUS_SIGN") {
+          if (res.effectiveSignAssemblyInches > 0) {
+            drawSpan(dimX, postTopY, signBottomY, "var(--diag-text-sub)");
+            drawPill(labelX, (postTopY + signBottomY) / 2, "Sign " + formatInches(res.effectiveSignAssemblyInches), "var(--diag-text-sub)", "var(--diag-text)");
+          }
+          drawSpan(dimX, signBottomY, roadY, "var(--diag-clear)");
+          drawPill(labelX, (signBottomY + roadY) / 2, "Clear " + formatFeetInches(res.effectiveMountingHeightInches), "var(--diag-clear)", "var(--diag-clear)");
+        } else {
+          drawSpan(dimX, postTopY, roadY, "var(--diag-clear)");
+          drawPill(labelX, (postTopY + roadY) / 2, "Above " + formatFeetInches(res.effectiveAboveRoadInches), "var(--diag-clear)", "var(--diag-clear)");
+        }
+
+        if (dropPx > 4) {
+          drawSpan(dimX, roadY, groundY, "var(--diag-drop)");
+          drawPill(labelX, (roadY + groundY) / 2, "Drop " + formatInches(res.effectiveRoadDropInches), "var(--diag-drop)", "var(--diag-drop)");
+        } else {
+          drawPill(labelX, roadY - 2, "Drop 0\"", "var(--diag-drop)", "var(--diag-drop)");
+        }
+
+        if (basePx > 4) {
+          drawSpan(dimX, groundY, baseBottomY, "var(--diag-base-stroke)");
+          drawPill(labelX, (groundY + baseBottomY) / 2, "Base " + formatInches(res.baseEmbedmentInches), "var(--diag-base-stroke)", "var(--diag-base-stroke)");
+        }
+
+        const totX = w * 0.14;
+        svg.appendChild(svgEl("line", { x1: totX, y1: postTopY, x2: postX - postWidth, y2: postTopY, stroke: "var(--diag-clear)", "stroke-opacity": 0.5, "stroke-dasharray": "5 5" }));
+        svg.appendChild(svgEl("line", { x1: totX, y1: baseBottomY, x2: postX - 14, y2: baseBottomY, stroke: "var(--diag-base-stroke)", "stroke-opacity": 0.5, "stroke-dasharray": "5 5" }));
+        drawSpan(totX, postTopY, baseBottomY, "var(--diag-text)");
+        drawPill(6, postTopY + (roadY - postTopY) * 0.34, formatFeetInches(res.exactTotalInches), "var(--diag-text)", "var(--diag-text)");
+      }
+
+      function renderLengthControl(containerId, valueInches, maxInches, onChange) {
+        const container = document.getElementById(containerId);
+        container.textContent = "";
+
+        const row = document.createElement("div");
+        row.className = "stepper-row";
+
+        const btnMinus = document.createElement("button");
+        btnMinus.type = "button";
+        btnMinus.className = "step-btn";
+        btnMinus.setAttribute("aria-label", "Decrease value");
+        btnMinus.textContent = "−";
+        btnMinus.addEventListener("click", () => onChange(Math.max(0, valueInches - 1)));
+        row.appendChild(btnMinus);
+
+        if (state.prefs.unitInputStyle === "FEET_INCHES") {
+          const [ft, remIn] = splitFeetInches(valueInches);
+
+          const ftBox = document.createElement("div");
+          ftBox.className = "input-box";
+          const ftLbl = document.createElement("label");
+          ftLbl.textContent = "Feet";
+          const ftInp = document.createElement("input");
+          ftInp.type = "number";
+          ftInp.inputMode = "numeric";
+          ftInp.className = "num-input";
+          ftInp.min = "0";
+          ftInp.max = String(Math.floor(maxInches / 12));
+          ftInp.value = String(ft);
+          ftBox.append(ftLbl, ftInp);
+
+          const inBox = document.createElement("div");
+          inBox.className = "input-box";
+          const inLbl = document.createElement("label");
+          inLbl.textContent = "Inches";
+          const inInp = document.createElement("input");
+          inInp.type = "number";
+          inInp.inputMode = "decimal";
+          inInp.step = "0.5";
+          inInp.className = "num-input";
+          inInp.min = "0";
+          inInp.max = "11.9";
+          inInp.value = formatClean(remIn);
+          inBox.append(inLbl, inInp);
+
+          const sync = () => {
+            const f = Math.max(0, parseInt(ftInp.value, 10) || 0);
+            const i = Math.max(0, parseFloat(inInp.value) || 0);
+            onChange(clamp(f * 12 + i, 0, maxInches), true);
+          };
+          ftInp.addEventListener("input", sync);
+          inInp.addEventListener("input", sync);
+          ftInp.addEventListener("blur", () => renderAll());
+          inInp.addEventListener("blur", () => renderAll());
+
+          row.append(ftBox, inBox);
+        } else {
+          const box = document.createElement("div");
+          box.className = "input-box";
+          const lbl = document.createElement("label");
+          lbl.textContent = "Total Inches";
+          const inp = document.createElement("input");
+          inp.type = "number";
+          inp.inputMode = "decimal";
+          inp.step = "0.5";
+          inp.className = "num-input";
+          inp.min = "0";
+          inp.max = String(maxInches);
+          inp.value = formatClean(valueInches);
+          inp.addEventListener("input", () => {
+            const v = parseFloat(inp.value);
+            if (!Number.isNaN(v)) onChange(clamp(v, 0, maxInches), true);
+          });
+          inp.addEventListener("blur", () => renderAll());
+          box.append(lbl, inp);
+          row.appendChild(box);
+        }
+
+        const btnPlus = document.createElement("button");
+        btnPlus.type = "button";
+        btnPlus.className = "step-btn";
+        btnPlus.setAttribute("aria-label", "Increase value");
+        btnPlus.textContent = "+";
+        btnPlus.addEventListener("click", () => onChange(Math.min(maxInches, valueInches + 1)));
+        row.appendChild(btnPlus);
+
+        container.appendChild(row);
+      }
+
+      function renderLiveOutputs() {
+        const res = calculate(state.input, state.prefs.includeOddStockLengths);
+
+        const hero = document.getElementById("heroCard");
+        hero.classList.toggle("over-max", res.exceedsMaxStock);
+        document.getElementById("heroEyebrowText").textContent = res.exceedsMaxStock
+          ? "Custom / Splice Required"
+          : "Recommended Stock Post";
+
+        const specTag = document.getElementById("activeSpecTag");
+        if (state.activeSpecLabel) {
+          specTag.textContent = state.activeSpecLabel;
+          specTag.classList.remove("hidden");
+        } else {
+          specTag.classList.add("hidden");
+        }
+
+        document.getElementById("recommendedPostText").textContent = res.recommendedStockFeet !== null
+          ? res.recommendedStockFeet + " FT POST"
+          : "OVER 16 FT";
+
+        let trimMsg = "Requires custom length or breakaway splice";
+        if (!res.exceedsMaxStock && res.trimExcessInches !== null) {
+          trimMsg = res.trimExcessInches < 0.05
+            ? "Exact stock fit — no cutting needed"
+            : "Trim " + formatInches(res.trimExcessInches) + " excess from " + res.recommendedStockFeet + "' stock";
+        }
+        document.getElementById("trimSubtext").textContent = trimMsg;
+        document.getElementById("exactFeetInText").textContent = formatFeetInches(res.exactTotalInches);
+        document.getElementById("exactInchesText").textContent = formatInches(res.exactTotalInches) + " total";
+
+        const tot = Math.max(1, res.exactTotalInches);
+        document.getElementById("barAbove").style.flexGrow = String(Math.max(0.05, res.effectiveAboveRoadInches / tot));
+        const dropBar = document.getElementById("barDrop");
+        if (res.effectiveRoadDropInches > 0.1) {
+          dropBar.classList.remove("hidden");
+          dropBar.style.flexGrow = String(res.effectiveRoadDropInches / tot);
+        } else {
+          dropBar.classList.add("hidden");
+        }
+        document.getElementById("barBase").style.flexGrow = String(Math.max(0.04, res.baseEmbedmentInches / tot));
+
+        document.getElementById("metricAbove").textContent = formatFeetInches(res.effectiveAboveRoadInches);
+        document.getElementById("metricDrop").textContent = formatInches(res.effectiveRoadDropInches);
+        document.getElementById("metricBase").textContent = formatInches(res.baseEmbedmentInches);
+
+        const strip = document.getElementById("stockStrip");
+        strip.textContent = "";
+        res.stockOptions.forEach(opt => {
+          const chip = document.createElement("div");
+          chip.className = "stock-chip" +
+            (opt.status === "RECOMMENDED" ? " recommended" : "") +
+            (opt.status === "TOO_SHORT" ? " short" : "");
+          const ft = document.createElement("div");
+          ft.className = "ft";
+          ft.textContent = opt.lengthFeet + "'";
+          const dl = document.createElement("div");
+          dl.className = "delta";
+          dl.textContent = formatDelta(opt.deltaInches);
+          chip.append(ft, dl);
+          strip.appendChild(chip);
+        });
+
+        const adv = document.getElementById("advisoryBox");
+        if (res.mutcdHint) {
+          adv.textContent = res.mutcdHint;
+          adv.classList.remove("hidden");
+        } else {
+          adv.classList.add("hidden");
+        }
+
+        document.getElementById("badgeAboveRoad").textContent = formatFeetInches(res.effectiveAboveRoadInches);
+        document.getElementById("signHeightReadout").textContent = formatInches(state.input.signHeightInches);
+        document.getElementById("badgeRoadDrop").textContent = formatInches(res.effectiveRoadDropInches) + " drop";
+        document.getElementById("slopeComputedDrop").textContent = formatFeetInches(res.effectiveRoadDropInches) + " (" + formatInches(res.effectiveRoadDropInches) + ")";
+        document.getElementById("badgeBaseDepth").textContent = formatInches(res.baseEmbedmentInches) + " in base";
+        document.getElementById("belowRoadFormula").textContent =
+          formatInches(res.effectiveRoadDropInches) + " + " + formatInches(res.baseEmbedmentInches) + " = " + formatInches(res.belowRoadTotalInches);
+
+        document.getElementById("mountingSlider").value = String(clamp(Math.round(state.input.mountingHeightInches), 24, 120));
+        document.getElementById("totalHeightSlider").value = String(clamp(Math.round(state.input.totalHeightAboveRoadInches), 48, 168));
+        document.getElementById("dropSlider").value = String(clamp(Math.round(state.input.roadDropInches), 0, 60));
+
+        renderDiagram(state.input, res);
+      }
+
+      function renderChipRow(containerId, items, isSelectedFn, onSelect) {
+        const el = document.getElementById(containerId);
+        el.textContent = "";
+        items.forEach(item => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip" + (isSelectedFn(item) ? " active" : "");
+          btn.textContent = item.label;
+          btn.addEventListener("click", () => onSelect(item));
+          el.appendChild(btn);
+        });
+      }
+
+      function renderInputs() {
+        const inp = state.input;
+
+        const isClr = inp.heightInputMode === "CLEARANCE_PLUS_SIGN";
+        document.getElementById("segClearance").classList.toggle("active", isClr);
+        document.getElementById("segTotalHeight").classList.toggle("active", !isClr);
+        document.getElementById("clearanceModePanel").classList.toggle("hidden", !isClr);
+        document.getElementById("totalHeightModePanel").classList.toggle("hidden", isClr);
+
+        renderChipRow("clearancePresets", [
+          { val: 48, label: "4' Low" },
+          { val: 60, label: "5' Rural" },
+          { val: 72, label: "6' Std" },
+          { val: 84, label: "7' Urban" },
+          { val: 96, label: "8' High" }
+        ], x => Math.abs(inp.mountingHeightInches - x.val) < 0.05, x => {
+          inp.mountingHeightInches = x.val;
+          renderAll();
+        });
+
+        renderLengthControl("mountingInputContainer", inp.mountingHeightInches, 180, (val, typing) => {
+          inp.mountingHeightInches = val;
+          if (typing) renderLiveOutputs(); else renderAll();
+        });
+
+        renderChipRow("signHeightPresets", [
+          { val: 18, label: "18\"" },
+          { val: 24, label: "24\"" },
+          { val: 30, label: "30\"" },
+          { val: 36, label: "36\"" },
+          { val: 48, label: "48\"" }
+        ], x => Math.abs(inp.signHeightInches - x.val) < 0.05, x => {
+          inp.signHeightInches = x.val;
+          renderAll();
+        });
+
+        document.getElementById("signHeightInput").value = formatClean(inp.signHeightInches);
+        document.getElementById("plaqueInput").value = formatClean(inp.plaqueHeightInches);
+        document.getElementById("recessInput").value = formatClean(inp.topRecessInches);
+
+        document.getElementById("advancedSignPanel").classList.toggle("hidden", !state.showAdvanced);
+        const advBtn = document.getElementById("btnToggleAdvanced");
+        if (inp.plaqueHeightInches > 0 || inp.topRecessInches > 0) {
+          advBtn.textContent = (state.showAdvanced ? "− " : "+ ") +
+            "Plaque (+" + formatInches(inp.plaqueHeightInches) + ") & Inset (-" + formatInches(inp.topRecessInches) + ")";
+        } else {
+          advBtn.textContent = (state.showAdvanced ? "− " : "+ ") + "Add Supplemental Plaque or Top Inset";
+        }
+
+        renderChipRow("totalHeightPresets", [
+          { val: 90, label: "7' 6\"" },
+          { val: 108, label: "9' 0\"" },
+          { val: 114, label: "9' 6\"" },
+          { val: 120, label: "10' 0\"" },
+          { val: 132, label: "11' 0\"" }
+        ], x => Math.abs(inp.totalHeightAboveRoadInches - x.val) < 0.05, x => {
+          inp.totalHeightAboveRoadInches = x.val;
+          renderAll();
+        });
+
+        renderLengthControl("totalHeightInputContainer", inp.totalHeightAboveRoadInches, 240, (val, typing) => {
+          inp.totalHeightAboveRoadInches = val;
+          if (typing) renderLiveOutputs(); else renderAll();
+        });
+
+        renderChipRow("signShapeChips", SIGN_SHAPES, x => inp.signShape === x.id, x => {
+          inp.signShape = x.id;
+          renderAll();
+        });
+
+        const isDirect = inp.dropInputMode === "DIRECT_DROP";
+        document.getElementById("segDirectDrop").classList.toggle("active", isDirect);
+        document.getElementById("segSlopeDrop").classList.toggle("active", !isDirect);
+        document.getElementById("directDropPanel").classList.toggle("hidden", !isDirect);
+        document.getElementById("slopeDropPanel").classList.toggle("hidden", isDirect);
+
+        renderChipRow("dropPresets", [
+          { val: 0, label: "0\" Level" },
+          { val: 6, label: "6\"" },
+          { val: 12, label: "12\" (1')" },
+          { val: 18, label: "18\"" },
+          { val: 24, label: "24\" (2')" },
+          { val: 36, label: "36\" (3')" }
+        ], x => Math.abs(inp.roadDropInches - x.val) < 0.05, x => {
+          inp.roadDropInches = x.val;
+          renderAll();
+        });
+
+        renderLengthControl("dropInputContainer", inp.roadDropInches, 144, (val, typing) => {
+          inp.roadDropInches = val;
+          if (typing) renderLiveOutputs(); else renderAll();
+        });
+
+        document.getElementById("offsetInput").value = formatClean(inp.lateralOffsetFeet);
+        renderChipRow("slopePresets", [
+          { val: 10, label: "10:1 (10%)" },
+          { val: 6, label: "6:1 (16.7%)" },
+          { val: 4, label: "4:1 (25%)" },
+          { val: 3, label: "3:1 (33%)" },
+          { val: 2, label: "2:1 (50%)" }
+        ], x => Math.abs(inp.slopeRatioHorizontal - x.val) < 0.05, x => {
+          inp.slopeRatioHorizontal = x.val;
+          renderAll();
+        });
+
+        document.getElementById("baseLockTitle").textContent = inp.baseDepthLocked ? "Locked to 8\" Standard" : "Custom Depth Unlocked";
+        document.getElementById("customBasePanel").classList.toggle("hidden", inp.baseDepthLocked);
+        document.getElementById("baseInput").value = formatClean(inp.baseEmbedmentInches);
+        const showReset8 = !inp.baseDepthLocked && Math.abs(inp.baseEmbedmentInches - STANDARD_BASE_IN) > 0.05;
+        document.getElementById("btnResetBase8").classList.toggle("hidden", !showReset8);
+
+        const lockBtn = document.getElementById("btnToggleBaseLock");
+        lockBtn.textContent = "";
+        const lockSvg = svgEl("svg", { width: 22, height: 22, viewBox: "0 0 24 24", fill: "currentColor" });
+        lockSvg.appendChild(svgEl("path", {
+          d: inp.baseDepthLocked
+            ? "M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1s3.1 1.39 3.1 3.1v2z"
+            : "M12 17c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm6-9h-1V6c0-2.76-2.24-5-5-5-2.28 0-4.27 1.54-4.84 3.75-.14.54.18 1.08.72 1.22.53.14 1.08-.18 1.22-.72C9.44 3.93 10.63 3 12 3c1.65 0 3 1.35 3 3v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2z"
+        }));
+        lockBtn.appendChild(lockSvg);
+      }
+
+      function renderSavedLog() {
+        document.querySelectorAll("[data-saved-badge]").forEach(b => {
+          if (state.saved.length > 0) {
+            b.textContent = String(Math.min(99, state.saved.length));
+            b.classList.remove("hidden");
+          } else {
+            b.classList.add("hidden");
+          }
+        });
+
+        const searchWrap = document.getElementById("savedSearchWrap");
+        const listEl = document.getElementById("savedListContainer");
+        listEl.textContent = "";
+
+        if (state.saved.length === 0) {
+          searchWrap.classList.add("hidden");
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          const ic = document.createElement("div");
+          ic.className = "empty-icon";
+          const s = svgEl("svg", { width: 34, height: 34, viewBox: "0 0 24 24", fill: "currentColor" });
+          s.appendChild(svgEl("path", { d: "M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15-5-2.18L7 18V5h10v13z" }));
+          ic.appendChild(s);
+          const h3 = document.createElement("h3");
+          h3.style.margin = "0";
+          h3.textContent = "No Saved Installations Yet";
+          const p = document.createElement("p");
+          p.style.cssText = "margin: 0; font-size: 13px; color: var(--on-surface-variant); max-width: 340px;";
+          p.textContent = "Save calculated post lengths for intersections and work zones to reference offline in the field.";
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn-primary";
+          btn.style.flex = "0 0 auto";
+          btn.textContent = "Open Calculator";
+          btn.addEventListener("click", () => switchTab("calculator"));
+          empty.append(ic, h3, p, btn);
+          listEl.appendChild(empty);
+          return;
+        }
+
+        searchWrap.classList.remove("hidden");
+        const q = state.searchQuery.trim().toLowerCase();
+        const filtered = q
+          ? state.saved.filter(x => x.label.toLowerCase().includes(q) || (x.notes || "").toLowerCase().includes(q))
+          : state.saved;
+
+        document.getElementById("savedCountLabel").textContent = filtered.length + " saved offline";
+
+        filtered.forEach(item => {
+          const card = document.createElement("div");
+          card.className = "card";
+
+          const top = document.createElement("div");
+          top.className = "saved-card-top";
+
+          const meta = document.createElement("div");
+          const title = document.createElement("div");
+          title.style.cssText = "font-size: 15px; font-weight: 700;";
+          title.textContent = item.label;
+          const date = document.createElement("div");
+          date.style.cssText = "font-size: 12px; color: var(--on-surface-variant); margin-top: 2px;";
+          date.textContent = new Date(item.createdAt).toLocaleString();
+          meta.append(title, date);
+
+          const badge = document.createElement("div");
+          badge.className = "saved-badge" + (item.recommendedStockFeet === null ? " custom" : "");
+          const bTop = document.createElement("div");
+          bTop.className = "mono-strong";
+          bTop.style.fontSize = "15px";
+          bTop.textContent = item.recommendedStockFeet !== null ? item.recommendedStockFeet + " FT" : "CUSTOM";
+          const bSub = document.createElement("div");
+          bSub.style.cssText = "font-family: var(--font-mono); font-size: 11px;";
+          bSub.textContent = formatFeetInches(item.exactTotalInches);
+          badge.append(bTop, bSub);
+
+          top.append(meta, badge);
+          card.appendChild(top);
+
+          const dims = document.createElement("div");
+          dims.className = "saved-dims";
+          dims.textContent = "Clear " + formatFeetInches(item.mountingHeightInches) +
+            " • Sign " + formatInches(item.signHeightInches + (item.plaqueHeightInches || 0)) +
+            " • Drop " + formatInches(item.roadDropInches) +
+            " • Base " + formatInches(item.baseEmbedmentInches);
+          card.appendChild(dims);
+
+          if (item.notes) {
+            const notes = document.createElement("div");
+            notes.style.cssText = "margin-top: 8px; font-size: 13px; color: var(--on-surface-variant);";
+            notes.textContent = item.notes;
+            card.appendChild(notes);
+          }
+
+          const actions = document.createElement("div");
+          actions.className = "saved-actions";
+
+          const btnLoad = document.createElement("button");
+          btnLoad.type = "button";
+          btnLoad.className = "btn-tonal";
+          btnLoad.textContent = "Load";
+          btnLoad.addEventListener("click", () => {
+            const isStd8 = Math.abs(item.baseEmbedmentInches - STANDARD_BASE_IN) < 0.05;
+            state.input = {
+              heightInputMode: item.heightInputMode || "CLEARANCE_PLUS_SIGN",
+              mountingHeightInches: item.mountingHeightInches,
+              totalHeightAboveRoadInches: Math.max(0, item.mountingHeightInches + item.signHeightInches + (item.plaqueHeightInches || 0) - (item.topRecessInches || 0)),
+              signHeightInches: item.signHeightInches,
+              plaqueHeightInches: item.plaqueHeightInches || 0,
+              topRecessInches: item.topRecessInches || 0,
+              dropInputMode: "DIRECT_DROP",
+              roadDropInches: item.roadDropInches,
+              lateralOffsetFeet: 6,
+              slopeRatioHorizontal: 6,
+              baseEmbedmentInches: item.baseEmbedmentInches,
+              baseDepthLocked: isStd8,
+              signShape: item.signShape || "DIAMOND_WARNING"
+            };
+            state.activeSpecLabel = item.label;
+            state.showAdvanced = (item.plaqueHeightInches || 0) > 0 || (item.topRecessInches || 0) > 0;
+            switchTab("calculator");
+            renderAll();
+            showToast("Loaded \"" + item.label + "\"");
+          });
+
+          const rightBtns = document.createElement("div");
+          rightBtns.style.display = "flex";
+
+          const btnShare = document.createElement("button");
+          btnShare.type = "button";
+          btnShare.className = "icon-btn";
+          btnShare.setAttribute("aria-label", "Share saved calculation");
+          const shareSvg = svgEl("svg", { width: 20, height: 20, viewBox: "0 0 24 24", fill: "currentColor" });
+          shareSvg.appendChild(svgEl("path", { d: "M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z" }));
+          btnShare.appendChild(shareSvg);
+          btnShare.addEventListener("click", () => {
+            const tmpInput = Object.assign(defaultInput(), {
+              heightInputMode: item.heightInputMode || "CLEARANCE_PLUS_SIGN",
+              mountingHeightInches: item.mountingHeightInches,
+              signHeightInches: item.signHeightInches,
+              plaqueHeightInches: item.plaqueHeightInches || 0,
+              roadDropInches: item.roadDropInches,
+              baseEmbedmentInches: item.baseEmbedmentInches
+            });
+            shareText(buildSummaryText(item.label, tmpInput, calculate(tmpInput, state.prefs.includeOddStockLengths), item.notes));
+          });
+
+          const btnDel = document.createElement("button");
+          btnDel.type = "button";
+          btnDel.className = "icon-btn";
+          btnDel.style.color = "var(--error)";
+          btnDel.setAttribute("aria-label", "Delete saved calculation");
+          const delSvg = svgEl("svg", { width: 20, height: 20, viewBox: "0 0 24 24", fill: "currentColor" });
+          delSvg.appendChild(svgEl("path", { d: "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" }));
+          btnDel.appendChild(delSvg);
+          btnDel.addEventListener("click", () => {
+            state.saved = state.saved.filter(x => x.id !== item.id);
+            saveJson(STORAGE_SAVED_KEY, state.saved);
+            renderSavedLog();
+            showToast("Removed from Field Log");
+          });
+
+          rightBtns.append(btnShare, btnDel);
+          actions.append(btnLoad, rightBtns);
+          card.appendChild(actions);
+          listEl.appendChild(card);
+        });
+      }
+
+      function renderStandards() {
+        document.getElementById("prefOddLengths").checked = state.prefs.includeOddStockLengths;
+        document.getElementById("unitFeetIn").classList.toggle("active", state.prefs.unitInputStyle === "FEET_INCHES");
+        document.getElementById("unitInchesOnly").classList.toggle("active", state.prefs.unitInputStyle === "INCHES_ONLY");
+        document.getElementById("themeSystem").classList.toggle("active", state.prefs.themeMode === "SYSTEM");
+        document.getElementById("themeLight").classList.toggle("active", state.prefs.themeMode === "LIGHT");
+        document.getElementById("themeDark").classList.toggle("active", state.prefs.themeMode === "DARK");
+
+        const container = document.getElementById("mutcdPresetsList");
+        container.textContent = "";
+        MUTCD_PRESETS.forEach(p => {
+          const preview = calculate(Object.assign(defaultInput(), {
+            mountingHeightInches: p.mountingHeightInches,
+            signHeightInches: p.signHeightInches,
+            plaqueHeightInches: p.plaqueHeightInches,
+            roadDropInches: p.defaultDropInches,
+            signShape: p.signShape
+          }), state.prefs.includeOddStockLengths);
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "preset-card";
+
+          const left = document.createElement("div");
+          const topRow = document.createElement("div");
+          topRow.style.cssText = "display: flex; align-items: center; gap: 8px; margin-bottom: 5px;";
+          const code = document.createElement("span");
+          code.className = "preset-code";
+          code.textContent = p.code;
+          const typ = document.createElement("span");
+          typ.className = "mono-strong";
+          typ.style.cssText = "font-size: 11px; color: var(--primary);";
+          typ.textContent = (preview.recommendedStockFeet || ">16") + "' typical";
+          topRow.append(code, typ);
+
+          const title = document.createElement("div");
+          title.style.cssText = "font-size: 15px; font-weight: 700;";
+          title.textContent = p.title;
+          const sub = document.createElement("div");
+          sub.style.cssText = "font-size: 12px; color: var(--on-surface-variant); margin-top: 2px;";
+          sub.textContent = p.subtitle + " • " + p.defaultDropInches + "\" drop + 8\" base";
+          left.append(topRow, title, sub);
+
+          const arrow = svgEl("svg", { width: 20, height: 20, viewBox: "0 0 24 24", fill: "currentColor", style: "color: var(--primary); flex-shrink: 0;" });
+          arrow.appendChild(svgEl("path", { d: "m12 4-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z" }));
+
+          btn.append(left, arrow);
+          btn.addEventListener("click", () => {
+            state.input = Object.assign(defaultInput(), {
+              mountingHeightInches: p.mountingHeightInches,
+              signHeightInches: p.signHeightInches,
+              plaqueHeightInches: p.plaqueHeightInches,
+              roadDropInches: p.defaultDropInches,
+              signShape: p.signShape
+            });
+            state.activeSpecLabel = p.title;
+            state.showAdvanced = p.plaqueHeightInches > 0;
+            switchTab("calculator");
+            renderAll();
+            showToast("Applied " + p.title + " preset");
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function switchTab(tab) {
+        state.activeTab = tab;
+        ["calculator", "saved", "standards"].forEach(t => {
+          document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+        });
+        document.querySelectorAll(".nav-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.tab === tab);
+        });
+        document.getElementById("btnReset").classList.toggle("hidden", tab !== "calculator");
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+
+      function renderAll() {
+        applyTheme();
+        renderInputs();
+        renderLiveOutputs();
+        renderSavedLog();
+        renderStandards();
+      }
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById("btnReset").addEventListener("click", () => {
+        state.input = defaultInput();
+        state.activeSpecLabel = "";
+        state.showAdvanced = false;
+        renderAll();
+        showToast("Reset to standard 7' + 30\" + 12\" drop + 8\" base");
+      });
+
+      document.getElementById("segClearance").addEventListener("click", () => {
+        if (state.input.heightInputMode === "CLEARANCE_PLUS_SIGN") return;
+        state.input.mountingHeightInches = clamp(state.input.totalHeightAboveRoadInches - state.input.signHeightInches, 24, 144);
+        state.input.heightInputMode = "CLEARANCE_PLUS_SIGN";
+        renderAll();
+      });
+
+      document.getElementById("segTotalHeight").addEventListener("click", () => {
+        if (state.input.heightInputMode === "TOTAL_ABOVE_ROAD") return;
+        state.input.totalHeightAboveRoadInches = clamp(
+          state.input.mountingHeightInches + state.input.signHeightInches + state.input.plaqueHeightInches - state.input.topRecessInches,
+          24, 240
+        );
+        state.input.heightInputMode = "TOTAL_ABOVE_ROAD";
+        renderAll();
+      });
+
+      document.getElementById("mountingSlider").addEventListener("input", e => {
+        state.input.mountingHeightInches = Number(e.target.value);
+        renderAll();
+      });
+      document.getElementById("totalHeightSlider").addEventListener("input", e => {
+        state.input.totalHeightAboveRoadInches = Number(e.target.value);
+        renderAll();
+      });
+      document.getElementById("dropSlider").addEventListener("input", e => {
+        state.input.roadDropInches = Number(e.target.value);
+        renderAll();
+      });
+
+      function bindStepper(minusId, plusId, inputId, step, min, max, getter, setter) {
+        document.getElementById(minusId).addEventListener("click", () => {
+          setter(clamp(getter() - step, min, max));
+          renderAll();
+        });
+        document.getElementById(plusId).addEventListener("click", () => {
+          setter(clamp(getter() + step, min, max));
+          renderAll();
+        });
+        const el = document.getElementById(inputId);
+        el.addEventListener("input", () => {
+          const v = parseFloat(el.value);
+          if (!Number.isNaN(v)) {
+            setter(clamp(v, min, max));
+            renderLiveOutputs();
+          }
+        });
+        el.addEventListener("blur", () => renderAll());
+      }
+
+      bindStepper("signMinus", "signPlus", "signHeightInput", 1, 0, 96, () => state.input.signHeightInches, v => { state.input.signHeightInches = v; });
+      bindStepper("plaqueMinus", "plaquePlus", "plaqueInput", 2, 0, 48, () => state.input.plaqueHeightInches, v => { state.input.plaqueHeightInches = v; });
+      bindStepper("recessMinus", "recessPlus", "recessInput", 0.5, 0, 24, () => state.input.topRecessInches, v => { state.input.topRecessInches = v; });
+      bindStepper("offsetMinus", "offsetPlus", "offsetInput", 1, 0, 40, () => state.input.lateralOffsetFeet, v => { state.input.lateralOffsetFeet = v; });
+      bindStepper("baseMinus", "basePlus", "baseInput", 1, 0, 48, () => state.input.baseEmbedmentInches, v => {
+        state.input.baseDepthLocked = false;
+        state.input.baseEmbedmentInches = v;
+      });
+
+      document.getElementById("btnToggleAdvanced").addEventListener("click", () => {
+        state.showAdvanced = !state.showAdvanced;
+        renderInputs();
+      });
+
+      document.getElementById("segDirectDrop").addEventListener("click", () => {
+        if (state.input.dropInputMode === "DIRECT_DROP") return;
+        state.input.roadDropInches = clamp((state.input.lateralOffsetFeet / Math.max(1, state.input.slopeRatioHorizontal)) * 12, 0, 144);
+        state.input.dropInputMode = "DIRECT_DROP";
+        renderAll();
+      });
+
+      document.getElementById("segSlopeDrop").addEventListener("click", () => {
+        state.input.dropInputMode = "SLOPE_GRADE";
+        renderAll();
+      });
+
+      document.getElementById("btnToggleBaseLock").addEventListener("click", () => {
+        state.input.baseDepthLocked = !state.input.baseDepthLocked;
+        if (state.input.baseDepthLocked) state.input.baseEmbedmentInches = STANDARD_BASE_IN;
+        renderAll();
+      });
+
+      document.getElementById("btnResetBase8").addEventListener("click", () => {
+        state.input.baseDepthLocked = true;
+        state.input.baseEmbedmentInches = STANDARD_BASE_IN;
+        renderAll();
+      });
+
+      const modalBackdrop = document.getElementById("saveModalBackdrop");
+      document.getElementById("btnOpenSave").addEventListener("click", () => {
+        const res = calculate(state.input, state.prefs.includeOddStockLengths);
+        const stock = res.recommendedStockFeet !== null ? res.recommendedStockFeet + "' stock" : "Custom";
+        document.getElementById("saveModalSummary").textContent = stock + " • Exact " + formatFeetInches(res.exactTotalInches);
+        document.getElementById("saveLocationInput").value = state.activeSpecLabel || "";
+        document.getElementById("saveNotesInput").value = "";
+        modalBackdrop.classList.add("open");
+        document.getElementById("saveLocationInput").focus();
+      });
+
+      document.getElementById("btnCancelSave").addEventListener("click", () => modalBackdrop.classList.remove("open"));
+      modalBackdrop.addEventListener("click", e => {
+        if (e.target === modalBackdrop) modalBackdrop.classList.remove("open");
+      });
+
+      document.getElementById("btnConfirmSave").addEventListener("click", () => {
+        const res = calculate(state.input, state.prefs.includeOddStockLengths);
+        const loc = document.getElementById("saveLocationInput").value.trim();
+        const notes = document.getElementById("saveNotesInput").value.trim();
+        const shapeObj = SIGN_SHAPES.find(s => s.id === state.input.signShape);
+        const label = loc || ((shapeObj ? shapeObj.label : "Road") + " Sign (" + formatFeetInches(res.exactTotalInches) + ")");
+        const entry = {
+          id: Date.now(),
+          label,
+          notes,
+          signShape: state.input.signShape,
+          heightInputMode: state.input.heightInputMode,
+          mountingHeightInches: res.effectiveMountingHeightInches,
+          signHeightInches: state.input.signHeightInches,
+          plaqueHeightInches: state.input.plaqueHeightInches,
+          topRecessInches: state.input.topRecessInches,
+          roadDropInches: res.effectiveRoadDropInches,
+          baseEmbedmentInches: res.baseEmbedmentInches,
+          exactTotalInches: res.exactTotalInches,
+          recommendedStockFeet: res.recommendedStockFeet,
+          trimExcessInches: res.trimExcessInches,
+          createdAt: Date.now()
+        };
+        state.saved.unshift(entry);
+        saveJson(STORAGE_SAVED_KEY, state.saved);
+        state.activeSpecLabel = label;
+        modalBackdrop.classList.remove("open");
+        renderAll();
+        showToast("Saved \"" + label + "\" offline");
+      });
+
+      document.getElementById("btnShareCurrent").addEventListener("click", () => {
+        const res = calculate(state.input, state.prefs.includeOddStockLengths);
+        shareText(buildSummaryText(state.activeSpecLabel, state.input, res, ""));
+      });
+
+      document.getElementById("savedSearchInput").addEventListener("input", e => {
+        state.searchQuery = e.target.value;
+        renderSavedLog();
+      });
+
+      document.getElementById("prefOddLengths").addEventListener("change", e => {
+        state.prefs.includeOddStockLengths = Boolean(e.target.checked);
+        saveJson(STORAGE_PREFS_KEY, state.prefs);
+        renderAll();
+      });
+
+      document.getElementById("unitFeetIn").addEventListener("click", () => {
+        state.prefs.unitInputStyle = "FEET_INCHES";
+        saveJson(STORAGE_PREFS_KEY, state.prefs);
+        renderAll();
+      });
+
+      document.getElementById("unitInchesOnly").addEventListener("click", () => {
+        state.prefs.unitInputStyle = "INCHES_ONLY";
+        saveJson(STORAGE_PREFS_KEY, state.prefs);
+        renderAll();
+      });
+
+      function setTheme(mode) {
+        state.prefs.themeMode = mode;
+        saveJson(STORAGE_PREFS_KEY, state.prefs);
+        renderAll();
+      }
+      document.getElementById("themeSystem").addEventListener("click", () => setTheme("SYSTEM"));
+      document.getElementById("themeLight").addEventListener("click", () => setTheme("LIGHT"));
+      document.getElementById("themeDark").addEventListener("click", () => setTheme("DARK"));
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

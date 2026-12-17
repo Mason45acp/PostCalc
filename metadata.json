@@ -1,0 +1,6 @@
+{
+  "name": "PostCalc",
+  "description": "Offline road sign post length calculator accounting for mounting height, road-to-base drop, and 8-inch base embedment.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

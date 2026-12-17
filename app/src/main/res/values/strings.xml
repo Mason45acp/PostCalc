@@ -1,0 +1,87 @@
+<resources>
+    <string name="app_name">PostCalc</string>
+    <string name="app_tagline">Road Sign Post Calculator</string>
+
+    <!-- Navigation -->
+    <string name="nav_calculator">Calculator</string>
+    <string name="nav_saved">Field Log</string>
+    <string name="nav_reference">Standards</string>
+
+    <!-- Top bar & common actions -->
+    <string name="action_reset">Reset</string>
+    <string name="action_save">Save</string>
+    <string name="action_share">Share</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_load">Load</string>
+    <string name="action_apply_preset">Use Spec</string>
+    <string name="offline_ready_badge">Offline Ready</string>
+
+    <!-- Result banner -->
+    <string name="label_recommended_post">Recommended Stock Post</string>
+    <string name="label_custom_post_needed">Custom / Splice Required</string>
+    <string name="label_exact_length">Exact Required</string>
+    <string name="label_trim_excess">Trim Excess</string>
+    <string name="label_exact_fit">Exact Fit</string>
+    <string name="label_below_road_total">Below Road Total</string>
+    <string name="label_above_road_total">Above Road Total</string>
+    <string name="label_stock_comparison">Truck Stock Comparison</string>
+
+    <!-- Inputs -->
+    <string name="section_height_title">Sign Height Above Road</string>
+    <string name="mode_clearance_plus_sign">Clearance + Sign</string>
+    <string name="mode_total_above_road">Total Height</string>
+    <string name="label_mounting_clearance">Mounting Height (Road to Bottom of Sign)</string>
+    <string name="label_total_height_above_road">Total Height (Road to Top of Post)</string>
+    <string name="label_sign_panel_height">Sign Panel Height</string>
+    <string name="label_plaque_height">Supplemental Plaque</string>
+    <string name="label_top_recess">Top Post Inset</string>
+
+    <string name="section_drop_title">Road-to-Base Elevation Drop</string>
+    <string name="mode_direct_drop">Direct Drop</string>
+    <string name="mode_slope_helper">Offset &amp; Slope</string>
+    <string name="label_road_drop">Vertical Drop from Road Edge to Base</string>
+    <string name="label_lateral_offset">Lateral Distance from Road Edge</string>
+    <string name="label_shoulder_slope">Shoulder / Ditch Slope</string>
+
+    <string name="section_base_title">Base Embedment Depth</string>
+    <string name="label_base_embedment_standard">Standard 8 in. into anchor base sleeve</string>
+    <string name="label_base_locked">Locked to 8\" Standard</string>
+    <string name="label_base_unlocked">Custom Depth Unlocked</string>
+    <string name="action_reset_base_8in">Reset 8\"</string>
+
+    <!-- Save dialog -->
+    <string name="dialog_save_title">Save Field Calculation</string>
+    <string name="dialog_save_location_label">Location / Road Intersection</string>
+    <string name="dialog_save_location_hint">e.g. Main St &amp; 4th Ave — NB Stop</string>
+    <string name="dialog_save_notes_label">Crew Notes (Optional)</string>
+    <string name="dialog_save_notes_hint">e.g. 2\" square tube, steep ditch shoulder</string>
+    <string name="msg_saved_to_log">Saved to offline Field Log</string>
+    <string name="msg_loaded_calculation">Loaded calculation into Calculator</string>
+    <string name="msg_deleted_calculation">Removed from Field Log</string>
+    <string name="msg_reset_defaults">Calculator reset to standard defaults</string>
+
+    <!-- Saved screen -->
+    <string name="saved_empty_title">No Saved Installations Yet</string>
+    <string name="saved_empty_subtitle">Save calculated post lengths for intersections and work zones to reference offline in the field.</string>
+    <string name="saved_count_format">%1$d saved offline</string>
+
+    <!-- Standards & Settings screen -->
+    <string name="standards_templates_title">MUTCD Field Presets</string>
+    <string name="standards_templates_subtitle">Tap any standard installation to pre-fill the calculator.</string>
+    <string name="standards_formula_title">Post Length Formula</string>
+    <string name="standards_formula_body">Total Post Length = Height Above Road + Road-to-Base Drop + 8\" Base Embedment.\nAlways round up to the next available stock post length carried on your truck.</string>
+    <string name="standards_settings_title">Field Preferences</string>
+    <string name="setting_odd_lengths_title">Include Odd-Foot Stock Posts</string>
+    <string name="setting_odd_lengths_subtitle">Add 7\', 9\', 11\', 13\', and 15\' posts alongside standard 8\'–16\' stock</string>
+    <string name="setting_unit_title">Primary Input Format</string>
+    <string name="setting_theme_title">Display Theme</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_diagram">Interactive cross-section diagram showing road level, shoulder drop, 8 inch base embedment, steel post, and road sign</string>
+    <string name="cd_decrease_value">Decrease value</string>
+    <string name="cd_increase_value">Increase value</string>
+    <string name="cd_toggle_base_lock">Toggle 8 inch base depth lock</string>
+    <string name="cd_delete_entry">Delete saved calculation</string>
+    <string name="cd_share_entry">Share calculation summary</string>
+</resources>
