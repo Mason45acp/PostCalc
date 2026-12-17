@@ -438,44 +438,43 @@ fun PostElevationDiagramCard(
                             )
                         }
 
-                        // Clearance span from sign bottom down to ground (when raised) or road (when dropped)
-                        val clearBottomY = if (isRaised) groundAtPostY else roadY
+                        // Road-to-bottom-of-sign clearance ALWAYS spans to roadY (ROAD 0" datum)
                         drawDimensionSpan(
                             x = dimLineX,
                             yStart = signBottomY,
-                            yEnd = clearBottomY,
+                            yEnd = roadY,
                             color = diagramColors.clearanceAccent
                         )
-                        val clearLabel = if (isRaised) {
-                            "Surf ${PostLengthCalculator.formatFeetInches(result.clearanceAboveMountSurfaceInches)}"
+                        val clearLabelY = if (isRaised) {
+                            (signBottomY + groundAtPostY) / 2f
                         } else {
-                            "Clear ${PostLengthCalculator.formatFeetInches(result.effectiveMountingHeightInches)}"
+                            (signBottomY + roadY) / 2f
                         }
                         drawPillLabel(
                             textMeasurer = textMeasurer,
-                            text = clearLabel,
-                            centerLeft = Offset(labelX, (signBottomY + clearBottomY) / 2f),
+                            text = "Clear ${PostLengthCalculator.formatFeetInches(result.effectiveMountingHeightInches)}",
+                            centerLeft = Offset(labelX, clearLabelY),
                             bgColor = diagramColors.labelChipBg,
                             borderColor = diagramColors.clearanceAccent.copy(alpha = 0.65f),
                             textColor = diagramColors.clearanceAccent
                         )
                     } else {
-                        val aboveBottomY = if (isRaised) groundAtPostY else roadY
+                        // Total height above road ALWAYS spans from postTopY down to roadY (ROAD 0")
                         drawDimensionSpan(
                             x = dimLineX,
                             yStart = postTopY,
-                            yEnd = aboveBottomY,
+                            yEnd = roadY,
                             color = diagramColors.clearanceAccent
                         )
-                        val aboveText = if (isRaised) {
-                            "Post ${PostLengthCalculator.formatFeetInches(result.postLengthAboveMountSurfaceInches)}"
+                        val aboveLabelY = if (isRaised) {
+                            (postTopY + groundAtPostY) / 2f
                         } else {
-                            "Above ${PostLengthCalculator.formatFeetInches(result.effectiveAboveRoadInches)}"
+                            (postTopY + roadY) / 2f
                         }
                         drawPillLabel(
                             textMeasurer = textMeasurer,
-                            text = aboveText,
-                            centerLeft = Offset(labelX, (postTopY + aboveBottomY) / 2f),
+                            text = "Above ${PostLengthCalculator.formatFeetInches(result.effectiveAboveRoadInches)}",
+                            centerLeft = Offset(labelX, aboveLabelY),
                             bgColor = diagramColors.labelChipBg,
                             borderColor = diagramColors.clearanceAccent.copy(alpha = 0.65f),
                             textColor = diagramColors.clearanceAccent
@@ -501,8 +500,9 @@ fun PostElevationDiagramCard(
                             )
                         }
                         animSignedOffset < -0.2f -> {
+                            val riseDimX = dimLineX - 14.dp.toPx()
                             drawDimensionSpan(
-                                x = dimLineX,
+                                x = riseDimX,
                                 yStart = groundAtPostY,
                                 yEnd = roadY,
                                 color = diagramColors.dropAccent
@@ -530,7 +530,7 @@ fun PostElevationDiagramCard(
 
                     // Mount / Base indicator
                     if (!isFlushMount && basePx > 4f) {
-                        val baseDimX = if (isRaised) dimLineX - 12.dp.toPx() else dimLineX
+                        val baseDimX = if (isRaised) dimLineX - 28.dp.toPx() else dimLineX
                         drawDimensionSpan(
                             x = baseDimX,
                             yStart = groundAtPostY,
@@ -538,7 +538,7 @@ fun PostElevationDiagramCard(
                             color = diagramColors.baseAccent
                         )
                         val baseLabelY = if (isRaised) {
-                            max(postBottomY + 10.dp.toPx(), roadY + 14.dp.toPx())
+                            max(postBottomY + 8.dp.toPx(), roadY + 15.dp.toPx())
                         } else {
                             (groundAtPostY + postBottomY) / 2f
                         }
@@ -552,7 +552,7 @@ fun PostElevationDiagramCard(
                         )
                     } else if (isFlushMount) {
                         val flushLabelY = if (isRaised) {
-                            roadY + 14.dp.toPx()
+                            roadY + 15.dp.toPx()
                         } else {
                             groundAtPostY + 14.dp.toPx()
                         }

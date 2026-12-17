@@ -1215,6 +1215,10 @@
                 <button id="segAboveRoad" class="seg-btn" type="button">Above Road (Rise)</button>
               </div>
 
+              <div id="raisedClearanceNote" class="hidden" style="font-size: 12px; color: var(--on-surface-variant); margin-top: 8px; line-height: 1.4;">
+                Sign bottom stays referenced to Road 0" clearance — rise reduces post length.
+              </div>
+
               <div class="segmented" role="group" aria-label="Elevation input mode" style="margin-top: 8px;">
                 <button id="segDirectDrop" class="seg-btn active" type="button">Direct Measure</button>
                 <button id="segSlopeDrop" class="seg-btn" type="button">Offset &amp; Slope</button>
@@ -1570,13 +1574,11 @@
         if (recommendedFeet === null) {
           mutcdHint = "Exceeds " + stockList[stockList.length - 1] + " ft standard stock — requires custom post or breakaway splice.";
         } else if (elevationDirection === "ABOVE_ROAD" && offsetMagnitude > 0.05 && effMounting - offsetMagnitude < 0) {
-          mutcdHint = "Raised surface (" + formatInches(offsetMagnitude) + ") is higher than sign bottom (" + formatFeetInches(effMounting) + ") — increase mounting height.";
-        } else if (elevationDirection === "ABOVE_ROAD" && offsetMagnitude > 0.05 && input.heightInputMode === "CLEARANCE_PLUS_SIGN" && clearanceAboveMountSurface < 60) {
-          mutcdHint = "Sign bottom sits " + formatFeetInches(clearanceAboveMountSurface) + " above the raised surface (check sidewalk/pedestrian clearance).";
+          mutcdHint = "Raised surface (" + formatInches(offsetMagnitude) + ") exceeds road-to-sign clearance (" + formatFeetInches(effMounting) + ") — raise mounting height above the bank.";
         } else if (input.heightInputMode === "CLEARANCE_PLUS_SIGN" && effMounting < 60) {
-          mutcdHint = "Mounting clearance is below 5' 0\" MUTCD rural minimum.";
+          mutcdHint = "Road-to-sign clearance is below 5' 0\" MUTCD rural minimum.";
         } else if (input.heightInputMode === "CLEARANCE_PLUS_SIGN" && effMounting < 84) {
-          mutcdHint = "Meets 5' rural min; urban/pedestrian areas require 7' 0\".";
+          mutcdHint = "Meets 5' rural min from road; urban/pedestrian areas require 7' 0\" road-to-sign clearance.";
         } else if (mountType === "ANCHOR_BASE" && !input.baseDepthLocked && Math.abs(effectiveBaseDepth - STANDARD_BASE_IN) > 0.05) {
           mutcdHint = "Using custom " + formatInches(effectiveBaseDepth) + " base depth (standard is 8\").";
         }
@@ -1883,40 +1885,35 @@
             drawSpan(dimX, postTopY, signBottomY, "var(--diag-text-sub)");
             drawPill(labelX, (postTopY + signBottomY) / 2, "Sign " + formatInches(res.effectiveSignAssemblyInches), "var(--diag-text-sub)", "var(--diag-text)");
           }
-          const clearBottomY = isRaised ? groundY : roadY;
-          drawSpan(dimX, signBottomY, clearBottomY, "var(--diag-clear)");
-          const clearText = isRaised
-            ? "Surf " + formatFeetInches(res.clearanceAboveMountSurfaceInches)
-            : "Clear " + formatFeetInches(res.effectiveMountingHeightInches);
-          drawPill(labelX, (signBottomY + clearBottomY) / 2, clearText, "var(--diag-clear)", "var(--diag-clear)");
+          // Road-to-bottom-of-sign clearance ALWAYS spans down to roadY (ROAD 0" datum)
+          drawSpan(dimX, signBottomY, roadY, "var(--diag-clear)");
+          const clearLabelY = isRaised ? (signBottomY + groundY) / 2 : (signBottomY + roadY) / 2;
+          drawPill(labelX, clearLabelY, "Clear " + formatFeetInches(res.effectiveMountingHeightInches), "var(--diag-clear)", "var(--diag-clear)");
         } else {
-          const aboveBottomY = isRaised ? groundY : roadY;
-          drawSpan(dimX, postTopY, aboveBottomY, "var(--diag-clear)");
-          const aboveText = isRaised
-            ? "Post " + formatFeetInches(res.postLengthAboveMountSurfaceInches)
-            : "Above " + formatFeetInches(res.effectiveAboveRoadInches);
-          drawPill(labelX, (postTopY + aboveBottomY) / 2, aboveText, "var(--diag-clear)", "var(--diag-clear)");
+          drawSpan(dimX, postTopY, roadY, "var(--diag-clear)");
+          const aboveLabelY = isRaised ? (postTopY + groundY) / 2 : (postTopY + roadY) / 2;
+          drawPill(labelX, aboveLabelY, "Above " + formatFeetInches(res.effectiveAboveRoadInches), "var(--diag-clear)", "var(--diag-clear)");
         }
 
         if (signedOffset > 0.2) {
           drawSpan(dimX, roadY, groundY, "var(--diag-drop)");
           drawPill(labelX, (roadY + groundY) / 2, "Drop " + formatInches(res.effectiveElevationOffsetInches), "var(--diag-drop)", "var(--diag-drop)");
         } else if (signedOffset < -0.2) {
-          drawSpan(dimX, groundY, roadY, "var(--diag-drop)");
+          drawSpan(dimX - 14, groundY, roadY, "var(--diag-drop)");
           drawPill(labelX, (groundY + roadY) / 2, "Rise " + formatInches(res.effectiveElevationOffsetInches), "var(--diag-drop)", "var(--diag-drop)");
         } else {
           drawPill(labelX, roadY - 2, "Level 0\"", "var(--diag-drop)", "var(--diag-drop)");
         }
 
         if (!isFlushMount && basePx > 4) {
-          const baseDimX = isRaised ? dimX - 12 : dimX;
+          const baseDimX = isRaised ? dimX - 28 : dimX;
           drawSpan(baseDimX, groundY, postBottomY, "var(--diag-base-stroke)");
           const baseLabelY = isRaised
-            ? Math.max(postBottomY + 10, roadY + 14)
+            ? Math.max(postBottomY + 8, roadY + 15)
             : (groundY + postBottomY) / 2;
           drawPill(labelX, baseLabelY, "Base " + formatInches(res.baseEmbedmentInches), "var(--diag-base-stroke)", "var(--diag-base-stroke)");
         } else if (isFlushMount) {
-          const flushLabelY = isRaised ? roadY + 14 : groundY + 14;
+          const flushLabelY = isRaised ? roadY + 15 : groundY + 14;
           drawPill(labelX, flushLabelY, "Flush 0\"", "var(--diag-base-stroke)", "var(--diag-base-stroke)");
         }
 
@@ -2071,8 +2068,8 @@
           baseBar.classList.add("hidden");
         }
 
-        document.getElementById("metricAboveLabel").textContent = (isRaised && offsetMag > 0.05) ? "Above Surface" : "Above Road";
-        document.getElementById("metricAbove").textContent = formatFeetInches(abovePortion);
+        document.getElementById("metricAboveLabel").textContent = "Above Road";
+        document.getElementById("metricAbove").textContent = formatFeetInches(res.effectiveAboveRoadInches);
 
         document.getElementById("metricDropLabel").textContent = isRaised ? "Surface Rise" : "Road Drop";
         document.getElementById("metricDrop").textContent = offsetMag < 0.05
@@ -2229,6 +2226,7 @@
         const isRaised = inp.elevationDirection === "ABOVE_ROAD";
         document.getElementById("segBelowRoad").classList.toggle("active", !isRaised);
         document.getElementById("segAboveRoad").classList.toggle("active", isRaised);
+        document.getElementById("raisedClearanceNote").classList.toggle("hidden", !isRaised);
         document.getElementById("directDropLabel").textContent = isRaised
           ? "Vertical Rise Above Road Edge"
           : "Vertical Drop from Road Edge to Base";

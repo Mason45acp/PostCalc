@@ -380,7 +380,16 @@ fun RoadDropInputCard(
             }
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(8.dp))
+
+        if (isRaised) {
+            Text(
+                text = "Sign bottom stays referenced to Road 0\" clearance — rise reduces post length.",
+                style = MaterialTheme.typography.bodySmall,
+                color = colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+        }
 
         // Measurement Method Toggle: Direct vs Offset & Slope
         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
@@ -656,19 +665,28 @@ fun BaseEmbedmentCard(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Live equation summary for Surface -> Bottom of Post
+        // Live equation summary
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            val summaryLabel = when {
+                isRaised -> "Post Above Surface + Mount"
+                isFlush -> "Road Edge → Flush Mount"
+                else -> "Road Edge → Bottom of Base"
+            }
             Text(
-                text = if (isFlush) "Post Above Surface + 0\" Flush" else "Post Above Surface + Base Depth",
+                text = summaryLabel,
                 style = MaterialTheme.typography.bodySmall,
                 color = colorScheme.onSurfaceVariant
             )
             val eq = if (isFlush) {
-                "${PostLengthCalculator.formatFeetInches(result.postLengthAboveMountSurfaceInches)} + 0\" = ${PostLengthCalculator.formatFeetInches(result.exactTotalInches)}"
+                if (isRaised) {
+                    "${PostLengthCalculator.formatFeetInches(result.postLengthAboveMountSurfaceInches)} + 0\" = ${PostLengthCalculator.formatFeetInches(result.exactTotalInches)}"
+                } else {
+                    "${PostLengthCalculator.formatInches(result.effectiveElevationOffsetInches)} drop + 0\" = ${PostLengthCalculator.formatInches(result.belowRoadTotalInches)}"
+                }
             } else if (isRaised) {
                 "${PostLengthCalculator.formatFeetInches(result.postLengthAboveMountSurfaceInches)} + ${PostLengthCalculator.formatInches(result.baseEmbedmentInches)} = ${PostLengthCalculator.formatFeetInches(result.exactTotalInches)}"
             } else {

@@ -283,16 +283,11 @@ object PostLengthCalculator {
             input.elevationDirection == ElevationDirection.ABOVE_ROAD &&
                 offsetMagnitude > 0.05 &&
                 effectiveMounting - offsetMagnitude < 0.0 ->
-                "Raised surface (${formatInches(offsetMagnitude)}) is higher than sign bottom (${formatFeetInches(effectiveMounting)}) — increase mounting height."
-            input.elevationDirection == ElevationDirection.ABOVE_ROAD &&
-                offsetMagnitude > 0.05 &&
-                input.heightInputMode == HeightInputMode.CLEARANCE_PLUS_SIGN &&
-                clearanceAboveMountSurface < 60.0 ->
-                "Sign bottom sits ${formatFeetInches(clearanceAboveMountSurface)} above the raised surface (check sidewalk/pedestrian clearance)."
+                "Raised surface (${formatInches(offsetMagnitude)}) exceeds road-to-sign clearance (${formatFeetInches(effectiveMounting)}) — raise mounting height above the bank."
             input.heightInputMode == HeightInputMode.CLEARANCE_PLUS_SIGN && effectiveMounting < 60.0 ->
-                "Mounting clearance is below 5' 0\" MUTCD rural minimum."
+                "Road-to-sign clearance is below 5' 0\" MUTCD rural minimum."
             input.heightInputMode == HeightInputMode.CLEARANCE_PLUS_SIGN && effectiveMounting < 84.0 ->
-                "Meets 5' rural min; urban/pedestrian areas require 7' 0\"."
+                "Meets 5' rural min from road; urban/pedestrian areas require 7' 0\" road-to-sign clearance."
             input.mountType == MountType.ANCHOR_BASE &&
                 !input.baseDepthLocked &&
                 abs(effectiveBaseDepth - PostCalculationInput.STANDARD_BASE_EMBEDMENT_INCHES) > 0.05 ->

@@ -157,6 +157,32 @@ class PostLengthCalculatorTest {
     }
 
     @Test
+    fun `raised surface still enforces road to bottom of sign MUTCD clearance standards`() {
+        // 7' (84") road-to-sign clearance on a 30" raised bank still meets urban 7' road clearance (no false surface warning)
+        val urbanRaised = PostCalculationInput(
+            heightInputMode = HeightInputMode.CLEARANCE_PLUS_SIGN,
+            mountingHeightInches = 84.0,
+            signHeightInches = 30.0,
+            elevationDirection = ElevationDirection.ABOVE_ROAD,
+            roadDropInches = 30.0,
+            mountType = MountType.ANCHOR_BASE
+        )
+        val urbanResult = PostLengthCalculator.calculate(urbanRaised)
+        assertEquals(92.0, urbanResult.exactTotalInches, 0.001) // 84 + 30 - 30 + 8 = 92"
+        assertNull(urbanResult.mutcdHint)
+
+        // 5' (60") road-to-sign clearance on an 18" raised bank meets 5' rural min from road, prompts 7' urban standard
+        val ruralRaised = urbanRaised.copy(mountingHeightInches = 60.0, roadDropInches = 18.0)
+        val ruralResult = PostLengthCalculator.calculate(ruralRaised)
+        assertTrue(ruralResult.mutcdHint?.contains("5' rural") == true)
+
+        // 4' (48") road-to-sign clearance on a 12" raised bank warns it is below 5' MUTCD rural minimum
+        val lowRaised = urbanRaised.copy(mountingHeightInches = 48.0, roadDropInches = 12.0)
+        val lowResult = PostLengthCalculator.calculate(lowRaised)
+        assertTrue(lowResult.mutcdHint?.contains("below 5' 0\"") == true)
+    }
+
+    @Test
     fun `formatting feet and inches handles whole and decimal inches`() {
         assertEquals("11' 2\"", PostLengthCalculator.formatFeetInches(134.0))
         assertEquals("10' 0\"", PostLengthCalculator.formatFeetInches(120.0))

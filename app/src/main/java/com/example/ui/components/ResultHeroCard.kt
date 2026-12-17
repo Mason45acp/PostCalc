@@ -255,14 +255,14 @@ fun ResultHeroCard(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // 3-part formula chips
+            // 3-part formula chips: Above Road ± Surface Offset + Base = Exact Required
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 BreakdownMetric(
-                    label = if (isRaised) "Above Surface" else "Above Road",
-                    value = PostLengthCalculator.formatFeetInches(primaryPostInches),
+                    label = "Above Road",
+                    value = PostLengthCalculator.formatFeetInches(result.effectiveAboveRoadInches),
                     accent = diagramColors.clearanceAccent
                 )
                 BreakdownMetric(
