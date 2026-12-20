@@ -1007,6 +1007,8 @@
     .modal {
       width: 100%;
       max-width: 420px;
+      max-height: 86dvh;
+      overflow-y: auto;
       background: var(--surface);
       border-radius: 24px;
       padding: 20px;
@@ -1027,6 +1029,81 @@
       justify-content: flex-end;
       gap: 8px;
       margin-top: 4px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .install-btn {
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 99px;
+      border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .install-btn:active { transform: scale(0.96); }
+
+    .install-steps {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .install-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--surface-high);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--on-surface);
+    }
+
+    .install-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .install-tip {
+      background: color-mix(in srgb, var(--tertiary-container) 55%, transparent);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--on-surface);
     }
 
     .toast {
@@ -1065,9 +1142,15 @@
     <div class="topbar-left">
       <h1 class="app-title">PostCalc</h1>
     </div>
-    <button id="btnReset" class="icon-btn" type="button" aria-label="Reset calculator" title="Reset to standard defaults">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 5V2L8 6l4 4V7c3.3 0 6 2.7 6 6s-2.7 6-6 6-6-2.7-6-6H4c0 4.4 3.6 8 8 8s8-3.6 8-8-3.6-8-8-8z"/></svg>
-    </button>
+    <div class="topbar-actions">
+      <button id="btnOpenInstall" class="install-btn" type="button" aria-label="How to install PostCalc on your phone">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 15v3H6v-3H4v3c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-3h-2zm-1-4-1.41-1.41L13 12.17V4h-2v8.17L8.41 9.59 7 11l5 5 5-5z"/></svg>
+        <span>Install App</span>
+      </button>
+      <button id="btnReset" class="icon-btn" type="button" aria-label="Reset calculator" title="Reset to standard defaults">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 5V2L8 6l4 4V7c3.3 0 6 2.7 6 6s-2.7 6-6 6-6-2.7-6-6H4c0 4.4 3.6 8 8 8s8-3.6 8-8-3.6-8-8-8z"/></svg>
+      </button>
+    </div>
   </header>
 
   <div class="shell">
@@ -1451,6 +1534,80 @@
       <div class="modal-actions">
         <button id="btnCancelSave" class="btn-text" type="button">Cancel</button>
         <button id="btnConfirmSave" class="btn-primary" type="button" style="flex: 0 0 auto; padding: 0 22px;">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="installModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+    <div class="modal">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+        <h3 id="installModalTitle">Add PostCalc to Your Phone</h3>
+        <button id="btnCloseInstallX" class="icon-btn" type="button" aria-label="Close install instructions" style="min-width: 40px; min-height: 40px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </div>
+      <p style="margin: -4px 0 0; font-size: 13px; color: var(--on-surface-variant); line-height: 1.45;">
+        Save PostCalc to your Home Screen for quick, full-screen access in the field—no app store needed.
+      </p>
+
+      <div class="segmented" role="tablist" aria-label="Select phone type">
+        <button id="segInstallIos" class="seg-btn active" type="button" role="tab" aria-selected="true">iPhone (Safari / Chrome)</button>
+        <button id="segInstallAndroid" class="seg-btn" type="button" role="tab" aria-selected="false">Android (Chrome)</button>
+      </div>
+
+      <div id="installPanelIos" style="display: flex; flex-direction: column; gap: 10px;">
+        <ol class="install-steps">
+          <li class="install-step">
+            <span class="install-num">1</span>
+            <span>Open this page in <strong>Safari</strong> on your iPhone (recommended for full-screen mode).</span>
+          </li>
+          <li class="install-step">
+            <span class="install-num">2</span>
+            <span>Tap the <strong>Share</strong> button <span aria-hidden="true" style="font-weight: 700;">(↑ inside a box)</span> at the bottom of the screen.</span>
+          </li>
+          <li class="install-step">
+            <span class="install-num">3</span>
+            <span>Scroll down the menu and tap <strong>Add to Home Screen</strong>.</span>
+          </li>
+          <li class="install-step">
+            <span class="install-num">4</span>
+            <span>Tap <strong>Add</strong> in the top-right corner to place PostCalc on your Home Screen.</span>
+          </li>
+        </ol>
+        <div class="install-tip">
+          <strong>Using Chrome on iPhone?</strong> Tap the <strong>Share</strong> icon in the top-right address bar, then choose <strong>Add to Home Screen</strong> → <strong>Add</strong>.
+        </div>
+      </div>
+
+      <div id="installPanelAndroid" class="hidden" style="display: flex; flex-direction: column; gap: 10px;">
+        <button id="btnNativeInstall" class="btn-primary hidden" type="button" style="flex: 0 0 auto; width: 100%;">
+          Install PostCalc Now
+        </button>
+        <ol class="install-steps">
+          <li class="install-step">
+            <span class="install-num">1</span>
+            <span>Open this page in <strong>Google Chrome</strong> on your Android phone.</span>
+          </li>
+          <li class="install-step">
+            <span class="install-num">2</span>
+            <span>Tap the <strong>Menu</strong> button (<strong>⋮</strong> three dots) in the top-right corner of Chrome.</span>
+          </li>
+          <li class="install-step">
+            <span class="install-num">3</span>
+            <span>Tap <strong>Add to Home screen</strong> (or <strong>Install app</strong>).</span>
+          </li>
+          <li class="install-step">
+            <span class="install-num">4</span>
+            <span>Tap <strong>Install</strong> or <strong>Add</strong> to confirm—PostCalc will appear with your other apps.</span>
+          </li>
+        </ol>
+        <div class="install-tip">
+          <strong>Tip:</strong> Launching from the Home Screen icon opens PostCalc cleanly without browser toolbars in the way.
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btnCloseInstall" class="btn-primary" type="button" style="flex: 0 0 auto; padding: 0 24px;">Got it</button>
       </div>
     </div>
   </div>
@@ -2818,6 +2975,65 @@
       document.getElementById("themeSystem").addEventListener("click", () => setTheme("SYSTEM"));
       document.getElementById("themeLight").addEventListener("click", () => setTheme("LIGHT"));
       document.getElementById("themeDark").addEventListener("click", () => setTheme("DARK"));
+
+      const installBackdrop = document.getElementById("installModalBackdrop");
+      const segInstallIos = document.getElementById("segInstallIos");
+      const segInstallAndroid = document.getElementById("segInstallAndroid");
+      const installPanelIos = document.getElementById("installPanelIos");
+      const installPanelAndroid = document.getElementById("installPanelAndroid");
+      const btnNativeInstall = document.getElementById("btnNativeInstall");
+      let deferredInstallPrompt = null;
+
+      function setInstallPlatform(platform) {
+        const isAndroid = platform === "ANDROID";
+        segInstallIos.classList.toggle("active", !isAndroid);
+        segInstallIos.setAttribute("aria-selected", String(!isAndroid));
+        segInstallAndroid.classList.toggle("active", isAndroid);
+        segInstallAndroid.setAttribute("aria-selected", String(isAndroid));
+        installPanelIos.classList.toggle("hidden", isAndroid);
+        installPanelAndroid.classList.toggle("hidden", !isAndroid);
+      }
+
+      window.addEventListener("beforeinstallprompt", e => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        btnNativeInstall.classList.remove("hidden");
+      });
+
+      btnNativeInstall.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        try {
+          await deferredInstallPrompt.userChoice;
+        } catch (_) {}
+        deferredInstallPrompt = null;
+        btnNativeInstall.classList.add("hidden");
+        installBackdrop.classList.remove("open");
+      });
+
+      document.getElementById("btnOpenInstall").addEventListener("click", () => {
+        const isAndroidDevice = /Android/i.test(navigator.userAgent || "");
+        setInstallPlatform(isAndroidDevice ? "ANDROID" : "IOS");
+        installBackdrop.classList.add("open");
+      });
+
+      segInstallIos.addEventListener("click", () => setInstallPlatform("IOS"));
+      segInstallAndroid.addEventListener("click", () => setInstallPlatform("ANDROID"));
+
+      function closeInstallModal() {
+        installBackdrop.classList.remove("open");
+      }
+      document.getElementById("btnCloseInstall").addEventListener("click", closeInstallModal);
+      document.getElementById("btnCloseInstallX").addEventListener("click", closeInstallModal);
+      installBackdrop.addEventListener("click", e => {
+        if (e.target === installBackdrop) closeInstallModal();
+      });
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") {
+          installBackdrop.classList.remove("open");
+          modalBackdrop.classList.remove("open");
+        }
+      });
 
       renderAll();
     })();
