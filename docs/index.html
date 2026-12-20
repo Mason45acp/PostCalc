@@ -165,19 +165,6 @@
       letter-spacing: -0.3px;
     }
 
-    .offline-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: var(--primary-container);
-      color: var(--on-primary-container);
-      padding: 4px 9px;
-      border-radius: 99px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-    }
-
     .icon-btn {
       min-width: 48px;
       min-height: 48px;
@@ -1077,10 +1064,6 @@
   <header class="topbar">
     <div class="topbar-left">
       <h1 class="app-title">PostCalc</h1>
-      <span class="offline-pill" title="Runs 100% locally with zero internet required">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-1.7 13.8-3.6-3.6 1.4-1.4 2.2 2.2 5.6-5.6 1.4 1.4-7 7z"/></svg>
-        Offline Ready
-      </span>
     </div>
     <button id="btnReset" class="icon-btn" type="button" aria-label="Reset calculator" title="Reset to standard defaults">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 5V2L8 6l4 4V7c3.3 0 6 2.7 6 6s-2.7 6-6 6-6-2.7-6-6H4c0 4.4 3.6 8 8 8s8-3.6 8-8-3.6-8-8-8z"/></svg>
